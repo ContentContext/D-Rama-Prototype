@@ -178,7 +178,7 @@ const ord=n=>n+(['th','st','nd','rd'][(n%100>10&&n%100<14)?0:n%10]||'th');
 const $=id=>document.getElementById(id);
 const icon=(t,fill='#fff',sz=16,stroke)=>`<svg width="${sz}" height="${sz}" viewBox="-8 -8 16 16" aria-hidden="true"><use href="#s-${t}" fill="${stroke?'none':fill}" ${stroke?`stroke="${stroke}" stroke-width="1.1"`:''}/></svg>`;
 const st={view:'global',origin:null,deg:2,ent:new Set([...ENT,...GRP]),rel:new Set(REL),src:new Set(Object.keys(SRC)),sel:null,table:false};
-let D,E,Rr,adj,netLinks,svg,root,ov,zoom,cur={nodes:[],edges:[]};
+let netCount={},D,E,Rr,adj,netLinks,svg,root,ov,zoom,cur={nodes:[],edges:[]};
 
 fetch('data.json').then(r=>r.json()).then(init).catch(err=>{$('empty').hidden=false;$('empty').textContent='the dataset could not be loaded ('+err.message+').'});
 
@@ -190,6 +190,15 @@ function init(d){
  const m=new Map();
  Rr.forEach(r=>{const x=E[r.a].net,y=E[r.b].net;if(x<0||y<0||x===y)return;const k=x<y?x+'-'+y:y+'-'+x;if(!m.has(k))m.set(k,{a:Math.min(x,y),b:Math.max(x,y),n:0,by:{}});const o=m.get(k);o.n++;o.by[r.t]=(o.by[r.t]||0)+1});
  netLinks=[...m.values()];
+ // entities under a conglomerate: its own network plus everything it owns downstream
+ // (subsidiaries and shareholdings), including other conglomerates it holds stakes in and their holdings
+ E.filter(e=>e.t==='conglomerate').forEach(c=>{
+  const set=new Set(E.filter(e=>e.net===c.net).map(e=>e.id)),q=[c.id],seen=new Set([c.id]);
+  for(let i=0;i<q.length;i++)for(const r of adj[q[i]])if(r.a===q[i]&&(r.t==='subsidiary'||r.t==='shareholder')&&!seen.has(r.b)){seen.add(r.b);q.push(r.b)}
+  seen.forEach(id=>set.add(id));
+  const other=[...set].filter(id=>E[id].t==='conglomerate'&&id!==c.id).length;
+  netCount[c.net]={n:set.size,other};
+ });
  svg=d3.select('#map');root=svg.append('g');ov=svg.append('g').attr('class','ov');
  zoom=d3.zoom().scaleExtent([.3,6]).on('zoom',ev=>{root.attr('transform',ev.transform);if(scene)scene.dirty=true})
   .on('end',ev=>{if(ev.sourceEvent&&scene&&scene.placeLabels)scene.placeLabels()});
@@ -251,7 +260,7 @@ function facts(e){
   case'individual':return[['nationality',esc(e.x.nationality||e.c)],['status',status],['associated to',asc(fam)]];
   case'family':return[['head of family',asc(E[e.x.head])],['country',esc(e.c)],['associated to',asc(e.x.conglomerate!=null?E[e.x.conglomerate]:null)]];
   case'company':return[['type',esc(e.x.type)],['country',esc(e.c)],['status',status],['associated to',asc(fam)]];
-  case'conglomerate':return[['country',esc(e.c)],['status',status],['associated to',asc(E[e.x.family])]];
+  case'conglomerate':return[['country',esc(e.c)],['entities',underTxt(e.net)],['status',status],['associated to',asc(E[e.x.family])]];
   default:return[['country',esc(e.c)],['type',esc(e.x.type)]];
  }
 }
@@ -282,6 +291,7 @@ function tagAt(g,x,y,text,cls='tag'){
  const t=g.append('g').attr('class',cls);const tx=t.append('text').attr('x',x).attr('y',y).attr('text-anchor','middle').text(text);
  const b=tx.node().getBBox();t.insert('rect','text').attr('x',b.x-6).attr('y',b.y-3).attr('width',b.width+12).attr('height',b.height+6);return t;
 }
+const underTxt=k=>{const c=netCount[k];if(!c)return'0 entities';return`${nf.format(c.n)} entities`+(c.other?` incl. ${c.other} other conglomerate${c.other>1?'s':''}`:'')};
 function setTrace(msg){const el=$('note');if(msg){if(el.dataset.base==null)el.dataset.base=el.innerHTML;el.innerHTML=msg}else if(el.dataset.base!=null){el.innerHTML=el.dataset.base;delete el.dataset.base}}
 function overlayTags(list){ // list of {x,y,text,cls}; drawn in screen space so they stay legible at any zoom
  const tr=d3.zoomTransform(svg.node());ov.selectAll('.tag').remove();
@@ -322,7 +332,7 @@ function drawGlobal(W,H,quiet){
    const a=Math.min(an,s.node),b=Math.max(an,s.node),dl=netLinks.find(d=>d.a===a&&d.b===b),shown=dl&&links.includes(dl);
    if(shown)ln.filter(d=>d===dl).select('.g-link').classed('on',true);
    nd.filter(n=>n.net===an||n.net===s.node).classed('on',true);
-   [s.node,an].forEach(k=>{pos[k].locked=true;tags.push({n:pos[k],text:pos[k].e.name})});
+   [s.node,an].forEach(k=>{pos[k].locked=true;tags.push({n:pos[k],text:`${pos[k].e.name} · ${underTxt(k)}`})});
    if(shown)tags.push({mid:dl,text:nf.format(dl.n)});
    const A=esc(pos[s.node].e.name),Bn=esc(pos[an].e.name);
    setTrace(dl?`<b>${A}</b> and <b>${Bn}</b> share ${nf.format(dl.n)} relationships${shown?'':' (fewer than the 12 drawn as a line)'}. select it to move the focus.`:`no relationships are recorded between <b>${A}</b> and <b>${Bn}</b>. select it to move the focus.`);
@@ -333,7 +343,7 @@ function drawGlobal(W,H,quiet){
   const ids=new Set(s.node!=null?[s.node]:[s.a,s.b]);
   if(s.node!=null)L.forEach(d=>ids.add(d.a===s.node?d.b:d.a));
   nd.filter(n=>ids.has(n.net)).classed('on',true);
-  (s.node!=null?[s.node]:[s.a,s.b]).forEach(k=>{pos[k].locked=true;tags.push({n:pos[k],text:pos[k].e.name})});
+  (s.node!=null?[s.node]:[s.a,s.b]).forEach(k=>{pos[k].locked=true;tags.push({n:pos[k],text:`${pos[k].e.name} · ${underTxt(k)}`})});
   if(s.node==null)tags.push({mid:s,text:nf.format(s.n)});
   placeTags();
  }
