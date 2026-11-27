@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Datarama motion samples</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600&display=swap">
+<style>
+/* VOICE: a studio motion review — calm, side by side, easy to name and compare
+   IDEA: a specimen sheet of growth patterns, like botanical plates of how a network can come alive
+   PICTURE: every card is a live map of the same network, replaying its entrance
+   COLOUR and TYPE: the tool's own navy fields and relationship hues; Figtree, lowercase as in the assets pack
+   LAYOUT: controls band, grid of five lettered loading motions, then two wide interaction stages */
+:root{color-scheme:dark;--map:#283246;--strip:#27303e;--panel:#222a37;--band:#425677;--line:#3a4659;--ink:#fff;--muted:#9fb2cb;--accent:#ff8c00;
+ --personal:#ff5c75;--professional:#007efc;--shareholder:#ff8c00;--subsidiary:#999999;--political:#b464e6;--commercial:#00c8b4;--litigation:#bed232;
+ --f:'Figtree','Avenir Next',Avenir,'Segoe UI',system-ui,sans-serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--map);color:var(--ink);font:16px/1.55 var(--f);overflow-x:clip}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.band{padding:clamp(22px,3.4vw,48px) max(4vw,16px)}
+header.band{background:var(--strip);padding-bottom:22px}
+h1{font-weight:300;font-size:clamp(30px,4vw,44px);line-height:1.08;margin:0 0 10px;text-wrap:balance}
+.lede{color:var(--muted);max-width:70ch;margin:0 0 18px}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;position:sticky;top:0;z-index:10;background:var(--strip);padding:12px max(4vw,16px);border-top:1px solid var(--line);box-shadow:0 6px 14px #0003}
+.seg{display:inline-flex;border:1px solid var(--band);border-radius:22px;overflow:hidden}
+.seg button{background:none;border:0;padding:0 14px;min-height:40px;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--band);color:#fff}
+.lbl{color:var(--muted);font-size:14px}
+.tog{display:inline-flex;gap:8px;align-items:center;cursor:pointer;min-height:40px}
+.tog input{accent-color:var(--accent);width:18px;height:18px}
+.btn{background:#fff;color:#27303e;border:0;border-radius:22px;padding:0 18px;min-height:40px;cursor:pointer;font-weight:500}
+.btn.ghost{background:none;color:#fff;border:1px solid var(--band)}
+select{background:var(--panel);border:1px solid var(--band);border-radius:6px;min-height:40px;padding:0 10px}
+h2{font-weight:400;font-size:24px;margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 20px;max-width:75ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:22px}
+.card{background:var(--strip);box-shadow:0 6px 18px #0004;display:flex;flex-direction:column}
+.stage{position:relative;aspect-ratio:16/10;background:var(--map);overflow:hidden}
+.stage.wide{aspect-ratio:auto;height:min(560px,70vh);min-height:380px}
+.stage svg{position:absolute;inset:0;width:100%;height:100%}
+.stage svg g:focus{outline:none}.stage svg g:focus-visible>circle:not(.ring){stroke:#ff8c00;stroke-width:2}
+.letter{position:absolute;left:14px;top:12px;font-size:30px;font-weight:300;line-height:1;color:#fff;pointer-events:none}
+.timer{position:absolute;right:14px;bottom:10px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;pointer-events:none}
+.meta{padding:16px 18px 18px;display:grid;gap:6px}
+.meta h3{margin:0;font-weight:500;font-size:18px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.meta p{margin:0;color:#dde5ef;font-size:15px}
+.meta dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:6px 0 0;font-size:14px}
+.meta dt{color:var(--muted)}.meta dd{margin:0}
+.replay{background:none;border:1px solid var(--band);border-radius:20px;min-height:36px;padding:0 14px;cursor:pointer;font-size:14px;white-space:nowrap}
+.replay:hover{border-color:#fff}
+.hint{position:absolute;left:16px;bottom:12px;right:120px;font-size:13px;color:var(--muted);pointer-events:none}
+.tag rect{fill:var(--map);stroke:#fff;stroke-width:1}
+.tag text{fill:#fff;font-size:12px}
+.stage .bar{position:absolute;right:12px;top:12px;display:flex;gap:8px;z-index:2}
+.note{background:var(--panel);border-left:3px solid var(--accent);padding:12px 16px;margin:0 0 20px;max-width:80ch}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:400}
+footer{color:var(--muted);font-size:13px}
+@media(max-width:600px){.hint{right:12px;bottom:34px}}
+</style>
+</head>
+<body>
+<header class="band">
+ <h1>how should a network come alive?</h1>
+ <p class="lede">Five ways to open the same network, plus the interactions that follow. Each is drawn live from the prototype's synthetic data, so the timing is real. Compare them by letter, slow them down, then try opening and exploring in the two stages below.</p>
+</header>
+<div class="ctrl" role="toolbar" aria-label="sample controls">
+ <span class="lbl">speed</span>
+ <span class="seg" id="speed"><button data-v=".35">slow</button><button data-v="1" aria-pressed="true">real</button></span>
+ <label class="tog"><input type="checkbox" id="curved"> curved lines</label>
+ <label class="tog"><input type="checkbox" id="idle" checked> idle drift</label>
+ <label class="lbl" for="origin">network</label>
+ <select id="origin"></select>
+ <button class="btn" id="all">replay all</button>
+</div>
+<p class="note band" id="rm" hidden style="margin:20px max(4vw,16px) 0;padding:12px 16px">Your system asks for reduced motion, so the samples run as short fades. <button class="replay" id="rmBtn">play full motion</button></p>
+
+<section class="band">
+ <h2>opening a network</h2>
+ <p class="sub">Same origin, same final layout forces; only the entrance differs. The timer shows when each one actually settles at real speed.</p>
+ <div class="grid" id="grid"></div>
+</section>
+
+<section class="band" style="padding-top:0">
+ <h2>from the global view into a network</h2>
+ <p class="sub">Select a conglomerate. The others drift apart, the chosen one moves to the centre and its network grows using the entrance picked here. <b>back</b> lets it retract to its seed.</p>
+ <div class="card">
+  <div class="stage wide" id="s-open"><div class="bar"><select id="openMotion" aria-label="entrance for this stage"></select><button class="replay" id="back" hidden>back</button></div><p class="hint" id="openHint">select a conglomerate</p></div>
+ </div>
+</section>
+
+<section class="band" style="padding-top:0">
+ <h2>exploring: hover, then change origin</h2>
+ <p class="sub">Hover an entity: its neighbours lean in and a pulse runs along the path from the origin. Select an entity to make it the origin: entities you still need glide to new places, new ones sprout from where they connect, and the rest wither back along their lines.</p>
+ <div class="card">
+  <div class="stage wide" id="s-explore"><div class="bar"><select id="exMotion" aria-label="entrance for this stage"></select><button class="replay" id="exReset">reset</button></div><p class="hint">hover an entity · select it to re-centre</p></div>
+ </div>
+</section>
+
+<section class="band" style="padding-top:0">
+ <h2>what each one says</h2>
+ <table>
+  <thead><tr><th>sample</th><th>metaphor</th><th>what the motion explains</th><th>watch out for</th></tr></thead>
+  <tbody id="cmp"></tbody>
+ </table>
+ <p class="sub" style="margin-top:18px">Whatever we pick: the map stays usable while it grows, every entrance has a reduced-motion version (a short fade), and ambient movement stays below the level that pulls the eye away from reading.</p>
+ <footer>Prototype samples · fictional synthetic data (seed 2016) · motion built with d3-force 7.9</footer>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+{
+const MOTIONS=[
+ {k:'sprout',L:'A',name:'sprout',desc:'Lines grow out from the origin along the shortest paths. Each entity buds at the tip of its line, then finds its own place.',
+  feel:'growing, branching',reads:'who connects through whom',meta:'a plant putting out shoots',risk:'deep networks take longer to finish growing'},
+ {k:'bloom',L:'B',name:'bloom',desc:'The whole network starts folded at the origin and unfurls in one slow breath, easing as it settles.',
+  feel:'calm, single gesture',reads:'overall size and shape',meta:'a flower opening',risk:'shows little about paths while it moves'},
+ {k:'currents',L:'C',name:'currents',desc:'Pulses travel outward along each relationship; an entity lights up when a pulse reaches it. Faint pulses keep flowing afterwards.',
+  feel:'alive, directional',reads:'direction of relationships, live data',meta:'sap or current flowing through veins',risk:'ambient pulses can distract; keep them sparse'},
+ {k:'tide',L:'D',name:'tide',desc:'A ripple spreads from the origin; entities surface as it passes, nearest first, so each ring is a degree of separation.',
+  feel:'measured, rhythmic',reads:'degrees of separation',meta:'a stone dropped in water',risk:'the ring reads as a boundary if it lingers'},
+ {k:'murmur',L:'E',name:'murmuration',desc:'Entities sweep in from the edges in a swirling flock and settle into place; lines appear once they have landed.',
+  feel:'dramatic, collective',reads:'that this is a crowd that self-organises',meta:'starlings settling',risk:'least information during the motion; feels long when repeated'}];
+const SRC={official:'',leaked:'1 2.5',media:'7 2 1.5 2',unconfirmed:'4 3'};
+const SHAPE={individual:'M0-5.2a5.2 5.2 0 1 0 .01 0z',company:'M0-6L5.6 4H-5.6z',conglomerate:'M0-7L3.2-1.6H-3.2zM-3.6-.2L-.4 5.2H-6.8zM3.6-.2L6.8 5.2H.4z',
+ family:'M0-6.6a2.9 2.9 0 1 0 .01 0zM-3.6-.4a2.9 2.9 0 1 0 .01 0zM3.6-.4a2.9 2.9 0 1 0 .01 0z',government:'M0-5.6L5.3-1.7 3.3 4.5H-3.3L-5.3-1.7z',organisation:'M0-6L6 0 0 6-6 0z'};
+const G={speed:1,curved:false,idle:true,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,origin:null};
+const $=id=>document.getElementById(id), cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), lerp=(a,b,t)=>a+(b-a)*t;
+const eOut=d3.easeCubicOut, eBack=d3.easeBackOut.overshoot(1.6), eInOut=d3.easeCubicInOut, eSin=d3.easeSinInOut;
+let E,adj;
+const stages=[];
+
+fetch('../data.json').then(r=>r.json()).then(d=>{
+ E=d.e.map(a=>({id:a[0],t:a[1],name:a[2],c:a[4],net:a[7]}));
+ const R=d.r.map((a,i)=>({i,a:a[0],b:a[1],t:a[2],l:a[3],src:a[4]}));
+ adj=E.map(()=>[]);R.forEach(r=>{adj[r.a].push(r);adj[r.b].push(r)});
+ const picks=[E.find(e=>e.t==='conglomerate'&&e.name.startsWith('NORTHGATE'))||E.find(e=>e.t==='conglomerate'),
+  E.find(e=>e.t==='family'),E.find(e=>e.t==='individual'&&adj[e.id].length>9)];
+ $('origin').innerHTML=picks.map(e=>`<option value="${e.id}">${esc(e.name)} (${e.t==='family'?'family group':e.t})</option>`).join('');
+ G.origin=picks[0].id;
+ build();
+}).catch(e=>{document.querySelector('#grid').textContent='the dataset could not be loaded: '+e.message});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function bfs(o,maxD,cap){
+ const dist=new Map([[o,0]]),par=new Map(),q=[o];
+ for(let i=0;i<q.length;i++){const u=q[i],du=dist.get(u);if(du>=maxD)continue;
+  for(const r of adj[u]){const v=r.a===u?r.b:r.a;if(dist.has(v)||q.length>=cap)continue;dist.set(v,du+1);par.set(v,r);q.push(v)}}
+ const set=new Set(q),links=[];
+ q.forEach(id=>adj[id].forEach(r=>{if(r.a===id&&set.has(r.b))links.push(r)}));
+ return{q,dist,par,links};
+}
+
+/* ================= stage engine ================= */
+function Stage(host,opt={}){
+ const W=opt.w||640,H=opt.h||400;
+ const svg=d3.select(host).append('svg').attr('viewBox',`${-W/2} ${-H/2} ${W} ${H}`).attr('role','img').attr('aria-label',opt.label||'network animation');
+ const cam=svg.append('g'),back=cam.append('g'),eg=cam.append('g'),pg=cam.append('g'),ng=cam.append('g'),fg=cam.append('g');
+ const S={W,H,svg,cam,back,eg,pg,ng,fg,nodes:new Map(),links:new Map(),parts:[],t:0,origin:null,k:1,tx:0,ty:0,kT:1,txT:0,tyT:0,
+  sim:null,motion:null,done:null,start:0,hover:null,lean:null,camOn:true,onFrame:null,visible:false,timer:null,ambientAt:0};
+ const sim=S.sim=d3.forceSimulation([]).stop().alphaDecay(.028).velocityDecay(.45)
+  .force('link',d3.forceLink([]).id(n=>n.id).distance(l=>l.r.t==='subsidiary'?26:40).strength(.35))
+  .force('charge',d3.forceManyBody().strength(-48).distanceMax(260))
+  .force('collide',d3.forceCollide(8))
+  .force('r',d3.forceRadial(n=>Math.min(n.d,3)*92,0,0).strength(.33))
+  .force('extra',a=>S.motion&&S.motion.force&&S.motion.force(S,a))
+  .force('idle',()=>{if(!G.idle||!S.settled)return;for(const n of sim.nodes()){n.vx+=Math.sin(S.t*.0006+n.ph)*.012;n.vy+=Math.cos(S.t*.0005+n.ph*1.7)*.012}});
+ let dirty=true;S.refresh=()=>{dirty=true};
+ function syncSim(){
+  const ns=[...S.nodes.values()].filter(n=>n.inSim&&!n.gone);
+  sim.nodes(ns);sim.force('link').links([...S.links.values()].filter(l=>l.source.inSim&&l.target.inSim&&!l.gone));
+  sim.force('r').radius(n=>Math.min(n.d,3)*92);dirty=false;
+ }
+ let last=null,acc=0;
+ S.frame=(el)=>{
+  const dt=last==null?16:Math.min(50,el-last);last=el;
+  S.t+=dt*G.speed;const t=S.t;
+  if(S.motion&&S.motion.step)S.motion.step(S,t);
+  // births / deaths → sim membership
+  for(const n of S.nodes.values()){
+   const inS=t>=n.simAt&&!(n.dieAt!=null&&t>=n.dieAt);
+   if(inS!==n.inSim){n.inSim=inS;dirty=true}
+   if(n.dieAt!=null&&t>n.dieAt+n.dd+40){S.nodes.delete(n.id);dirty=true}
+  }
+  for(const[k,l]of S.links)if(l.dieAt!=null&&t>l.dieAt+l.ddur+40){S.links.delete(k);dirty=true}
+  if(dirty)syncSim();
+  acc+=G.speed;while(acc>=1){sim.tick();acc-=1}
+  if(!S.settled&&S.loadedAt!=null&&t>S.loadEnd&&(sim.alpha()<.06||d3.mean(sim.nodes(),n=>Math.hypot(n.vx,n.vy))<.25)){S.settled=true;S.done&&S.done((t-S.loadedAt)/1000)}
+  if(S.settled&&G.idle)sim.alphaTarget(0.004).alpha(Math.max(sim.alpha(),.004));else sim.alphaTarget(0);
+  if(S.motion&&S.motion.ambient&&S.settled&&G.idle&&t>S.ambientAt){S.motion.ambient(S,t);S.ambientAt=t+700+Math.random()*900}
+  S.onFrame&&S.onFrame(t);
+  camera(dt);render(t);
+ };
+ function camera(dt=16){
+  if(!S.camOn)return;
+  const ns=[...S.nodes.values()].filter(n=>n.vis>.3);if(ns.length<2){S.kT=1.6;S.txT=0;S.tyT=0}else{
+   const x=d3.extent(ns,n=>n.x),y=d3.extent(ns,n=>n.y);
+   S.kT=Math.min(2.4,.86*Math.min(W/(x[1]-x[0]+50),H/(y[1]-y[0]+50)));S.txT=-(x[0]+x[1])/2;S.tyT=-(y[0]+y[1])/2}
+  const f=1-Math.exp(-dt*Math.max(.35,G.speed)/260);S.k=lerp(S.k,S.kT,f);S.tx=lerp(S.tx,S.txT,f);S.ty=lerp(S.ty,S.tyT,f);
+  cam.attr('transform',`scale(${S.k}) translate(${S.tx},${S.ty})`);
+ }
+ function pathOf(l,p){
+  const a=l.from===l.target.id?l.target:l.source,b=a===l.source?l.target:l.source;
+  const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1;
+  const bend=G.curved?l.bend*len:0,cx=(a.x+b.x)/2-dy/len*bend,cy=(a.y+b.y)/2+dx/len*bend;
+  if(p>=1)return{d:`M${a.x},${a.y}Q${cx},${cy} ${b.x},${b.y}`,tip:[b.x,b.y]};
+  const p1x=lerp(a.x,cx,p),p1y=lerp(a.y,cy,p),p2x=lerp(p1x,lerp(cx,b.x,p),p),p2y=lerp(p1y,lerp(cy,b.y,p),p);
+  return{d:`M${a.x},${a.y}Q${p1x},${p1y} ${p2x},${p2y}`,tip:[p2x,p2y]};
+ }
+ S.pathOf=pathOf;
+ function render(t){
+  // nodes
+  const nl=[...S.nodes.values()];
+  for(const n of nl){
+   let s,o;
+   if(n.style){[s,o]=n.style(n,t)}else{const a=(t-n.born)/n.nd;s=a<=0?0:eBack(cl(a));o=cl(a*2.5)}
+   if(n.dieAt!=null){const q=cl((t-n.dieAt)/n.dd);s*=1-eInOut(q);o*=1-q}
+   n.vis=o;n.sc=s;
+  }
+  const nsel=ng.selectAll('g.n').data(nl,n=>n.id);
+  nsel.exit().remove();
+  const nen=nsel.enter().append('g').attr('class','n').style('cursor',opt.interactive?'pointer':null);
+  nen.append('circle').attr('class','ring').attr('r',12.5).attr('fill','#283246').attr('stroke','#6f89aa').attr('stroke-width',1.4);
+  nen.append('circle').attr('r',10).attr('fill','transparent');
+  nen.append('path').attr('class','ic').attr('fill','#fff');
+  if(opt.interactive)S.bindNodes&&S.bindNodes(nen);
+  const all=nen.merge(nsel);
+  all.attr('transform',n=>`translate(${n.x},${n.y}) scale(${Math.max(0.0001,n.sc*(n.id===S.origin?1.6:n.e.t==='conglomerate'||n.e.t==='family'?1.05:.85))})`)
+   .attr('opacity',n=>n.vis*(S.dimmed&&!S.dimmed.has(n.id)?.25:1));
+  all.select('.ring').attr('display',n=>n.id===S.origin?null:'none').attr('stroke-width',n=>1.4/1.6);
+  all.select('.ic').attr('d',n=>SHAPE[n.e.t]);
+  // links
+  const ll=[...S.links.values()];
+  for(const l of ll){
+   let p,o;
+   if(l.style){[p,o]=l.style(l,t)}else{p=l.grow?eSin(cl((t-l.born)/l.dur)):1;o=l.grow?(t>=l.born?1:0):cl((t-l.born)/l.dur)}
+   if(l.dieAt!=null){const q=cl((t-l.dieAt)/l.ddur);p*=1-eInOut(q)}
+   l.p=p;l.o=o*Math.min(l.source.vis+ (l.grow?1:0),1)*Math.min(l.target.vis+(l.grow?1:0),1);
+  }
+  const lsel=eg.selectAll('path').data(ll.filter(l=>l.o>0.01&&l.p>0.001),l=>l.r.i);
+  lsel.exit().remove();
+  lsel.enter().append('path').attr('fill','none').attr('stroke-width',.9).merge(lsel)
+   .attr('stroke',l=>`var(--${l.r.t})`).attr('stroke-dasharray',l=>l.p<1?null:SRC[l.r.src])
+   .attr('d',l=>(l.path=pathOf(l,l.p)).d)
+   .attr('stroke-opacity',l=>l.o*(S.dimmed?(S.hotLinks&&S.hotLinks.has(l.r.i)?1:.15):.85))
+   .attr('stroke-width',l=>S.hotLinks&&S.hotLinks.has(l.r.i)?1.8:.9);
+  // particles
+  S.parts=S.parts.filter(p=>t<p.t0+p.dur+p.tail);
+  const ps=pg.selectAll('circle').data(S.parts.filter(p=>t>=p.t0&&S.links.has(p.l.r.i)));
+  ps.exit().remove();
+  ps.enter().append('circle').merge(ps).each(function(p){
+   const q=cl((t-p.t0)/p.dur),l=p.l,saveFrom=l.from;
+   if(p.rev)l.from=(l.from===l.source.id?l.target.id:l.source.id);
+   const tip=pathOf(l,eSin(q)).tip;l.from=saveFrom;
+   const fade=q<1?1:1-cl((t-p.t0-p.dur)/p.tail);
+   d3.select(this).attr('cx',tip[0]).attr('cy',tip[1]).attr('r',p.r||2.2).attr('fill',p.col||'#fff').attr('opacity',fade*(p.op||1));
+  });
+  S.motion&&S.motion.decorate&&S.motion.decorate(S,t);
+ }
+ S.run=()=>{if(S.timer)return;last=null;S.timer=d3.timer(S.frame)};
+ S.stop=()=>{S.timer&&S.timer.stop();S.timer=null};
+ new IntersectionObserver(es=>es.forEach(e=>{S.visible=e.isIntersecting;if(S.visible){S.run();if(S.pending){S.pending=false;S.play()}}else S.stop()})).observe(host);
+ return S;
+}
+
+/* node / link factories */
+function mkNode(S,id,d,extra){const n=Object.assign({id,e:E[id],d,x:0,y:0,vx:0,vy:0,born:0,simAt:0,nd:420,dd:380,ph:Math.random()*6.28,vis:0,sc:0,inSim:false},extra);S.nodes.set(id,n);return n}
+function mkLink(S,r,extra){const l=Object.assign({r,source:S.nodes.get(r.a),target:S.nodes.get(r.b),born:0,dur:400,grow:false,from:r.a,bend:(Math.random()-.5)*.36,ddur:380},extra);S.links.set(r.i,l);return l}
+
+/* ================= entrances =================
+ each: setup(S, B, t0, opts) — B is the bfs result; t0 the stage time to start; opts.keep = nodes already present (re-origin) */
+const ND=420;
+function treeOrder(B){return B.q.slice(1).map(id=>({id,p:B.par.get(id)}))}
+function budPos(S,child,parent,origin){
+ const gp=parent.parentId!=null&&S.nodes.get(parent.parentId);
+ let ax=parent.x-(gp?gp.x:origin.x),ay=parent.y-(gp?gp.y:origin.y);
+ let ang=(ax||ay)?Math.atan2(ay,ax)+(Math.random()-.5)*1.9:Math.random()*6.283;
+ child.dx=Math.cos(ang);child.dy=Math.sin(ang);
+}
+const ENTR={
+ sprout:{setup(S,B,t0,o={}){
+  const org=S.nodes.get(B.q[0]);
+  const born=new Map([[B.q[0],o.keep&&o.keep.has(B.q[0])?t0:t0]]);
+  for(const{id,p}of treeOrder(B)){
+   const pid=p.a===id?p.b:p.a;
+   if(o.keep&&o.keep.has(id)){born.set(id,t0);continue}
+   const pb=born.get(pid)??t0;const len=230+Math.random()*170;const b=pb+len;born.set(id,b);
+   const n=mkNode(S,id,B.dist.get(id),{born:b,simAt:b,parentId:pid,growT:pb});
+   S.links.has(p.i)||mkLink(S,p,{born:pb,dur:len,grow:true,from:pid});
+  }
+  for(const r of B.links)if(!S.links.has(r.i)){const b=Math.max(born.get(r.a),born.get(r.b))+120;mkLink(S,r,{born:b,dur:450,from:born.get(r.a)<=born.get(r.b)?r.a:r.b})}
+  S.loadEnd=Math.max(...born.values())+500;
+ },step(S,t){for(const n of S.nodes.values())if(n.parentId!=null&&t<n.simAt){const p=S.nodes.get(n.parentId);if(!p)continue;if(n.dx==null)budPos(S,n,p,S.nodes.get(S.origin));
+   const q=eSin(cl((t-n.growT)/(n.born-n.growT)));n.x=p.x+n.dx*34*q;n.y=p.y+n.dy*34*q;n.vx=n.dx*1.2;n.vy=n.dy*1.2}}},
+ bloom:{setup(S,B,t0,o={}){
+  const fin=settleLayout(B,null);
+  for(const id of B.q){if(S.nodes.has(id))continue;const d=B.dist.get(id);
+   mkNode(S,id,d,{x:0,y:0,born:t0,simAt:t0+1500,fin:fin[id],q:0,bl:t0+d*110,
+    style:(n,t)=>[.2+.8*n.q,cl(n.q*2.2)]})}
+  for(const r of B.links)if(!S.links.has(r.i))mkLink(S,r,{style:(l,t)=>{const a=l.source.q??1,b=l.target.q??1;return[1,Math.min(a,b)**1.5]}});
+  S.loadEnd=t0+1500;
+ },step(S,t){for(const n of S.nodes.values()){if(!n.fin||t>=n.simAt)continue;
+   const q=n.q=d3.easeQuadOut(cl((t-n.bl)/1250)),off=(1-q)*1.15,c=Math.cos(off),sn=Math.sin(off);
+   n.x=(n.fin.x*c-n.fin.y*sn)*q;n.y=(n.fin.x*sn+n.fin.y*c)*q;n.vx=n.vy=0}}},
+ currents:{setup(S,B,t0,o={}){
+  const fin=settleLayout(B,o.keep?S:null);const born=new Map([[B.q[0],t0]]);
+  for(const{id,p}of treeOrder(B)){
+   const pid=p.a===id?p.b:p.a,pb=born.get(pid)??t0;
+   if(o.keep&&o.keep.has(id)){born.set(id,t0);continue}
+   const len=Math.hypot(fin[id].x-fin[pid].x,fin[id].y-fin[pid].y);const dur=len/.13+60;const b=pb+dur;born.set(id,b);
+   mkNode(S,id,B.dist.get(id),{x:fin[id].x,y:fin[id].y,born:b,simAt:t0,parentId:pid,
+    style:(n,t)=>{const a=(t-n.born)/380;return[a<=0?0:eBack(cl(a)),cl(a*3)]}});
+   const l=S.links.get(p.i)||mkLink(S,p,{born:pb,dur,grow:true,from:pid});
+   S.parts.push({l,t0:pb,dur,tail:260,r:2.4,col:'#fff'});
+  }
+  for(const r of B.links)if(!S.links.has(r.i)){const a=born.get(r.a),b=born.get(r.b),from=a<=b?r.a:r.b,st=Math.max(a,b)+60;
+   const l=mkLink(S,r,{born:st,dur:520,grow:true,from});S.parts.push({l,t0:st,dur:520,tail:200,r:1.8,col:`var(--${r.t})`})}
+  S.sim.alpha(.12);S.loadEnd=Math.max(...born.values())+500;
+ },ambient(S,t){const ls=[...S.links.values()].filter(l=>l.p>=1&&!l.dieAt);if(!ls.length)return;
+  for(let i=0;i<2;i++){const l=ls[Math.random()*ls.length|0];S.parts.push({l,t0:t,dur:900,tail:300,r:1.6,col:`var(--${l.r.t})`,op:.8,rev:Math.random()<.5})}}},
+ tide:{setup(S,B,t0,o={}){
+  const fin=settleLayout(B,o.keep?S:null),org=fin[B.q[0]],v=.15;
+  const born=new Map();for(const id of B.q)born.set(id,o.keep&&o.keep.has(id)?t0:t0+Math.hypot(fin[id].x-org.x,fin[id].y-org.y)/v);
+  for(const id of B.q){if(S.nodes.has(id))continue;const p=B.par.get(id);const pid=p?(p.a===id?p.b:p.a):null;
+   mkNode(S,id,B.dist.get(id),{x:fin[id].x,y:fin[id].y+6,born:born.get(id),simAt:t0,parentId:pid,nd:520})}
+  for(const r of B.links)if(!S.links.has(r.i)){const a=born.get(r.a),b=born.get(r.b),tree=B.par.get(r.a)===r||B.par.get(r.b)===r;
+   mkLink(S,r,tree?{born:Math.min(a,b),dur:Math.max(120,Math.abs(a-b)),grow:true,from:a<=b?r.a:r.b}:{born:Math.max(a,b)+100,dur:500})}
+  const maxR=Math.max(...B.q.map(id=>Math.hypot(fin[id].x-org.x,fin[id].y-org.y)));
+  S.ring={t0,v,maxR,o:S.nodes.get(B.q[0])||org};S.sim.alpha(.25);S.loadEnd=t0+maxR/v+500;
+ },decorate(S,t){if(!S.ring)return;const R=S.ring,r=(t-R.t0)*R.v;let c=S.fg.select('circle.tide');
+  if(r>R.maxR+60||r<0){c.remove();return}
+  if(c.empty())c=S.fg.append('circle').attr('class','tide').attr('fill','none').attr('stroke','#9fb2cb');
+  const o=S.nodes.get(S.origin)||{x:0,y:0};
+  c.attr('cx',o.x).attr('cy',o.y).attr('r',r).attr('stroke-opacity',.55*(1-cl(r/(R.maxR+60)))).attr('stroke-width',1.2/S.k*1.5)}},
+ murmur:{setup(S,B,t0,o={}){
+  const R0=Math.max(S.W,S.H)/ (S.k||1)*.7;
+  for(const id of B.q){if(S.nodes.has(id))continue;const a=Math.random()*6.283,rr=R0*(.8+Math.random()*.4);
+   const p=B.par.get(id);mkNode(S,id,B.dist.get(id),{x:Math.cos(a)*rr,y:Math.sin(a)*rr,born:t0+Math.random()*300,simAt:t0,parentId:p?(p.a===id?p.b:p.a):null,nd:500})}
+  for(const r of B.links)if(!S.links.has(r.i))mkLink(S,r,{style:(l,t)=>{const sp=Math.hypot(l.source.vx,l.source.vy)+Math.hypot(l.target.vx,l.target.vy);
+   if(!l.land&&t>t0+700&&(sp<1.4||t>t0+1900))l.land=t;return[1,l.land?cl((t-l.land)/420):0]}});
+  S.swirl=t0;S.sim.alpha(1).velocityDecay(.3);S.loadEnd=t0+2000;S.restore=()=>S.sim.velocityDecay(.45);
+ },force(S){if(S.swirl==null)return;const q=1-cl((S.t-S.swirl)/1500);if(q<=0)return;
+  for(const n of S.sim.nodes()){const d=Math.hypot(n.x,n.y)+1;n.vx+=(-n.y/d)*q*1.1;n.vy+=(n.x/d)*q*1.1}}}
+};
+function settleLayout(B,S){
+ const ns=B.q.map(id=>{const live=S&&S.nodes.get(id);return{id,d:B.dist.get(id),x:live?live.x:(Math.random()-.5)*40,y:live?live.y:(Math.random()-.5)*40}});
+ ns[0].fx=ns[0].fy=0;
+ const sim=d3.forceSimulation(ns).stop().force('link',d3.forceLink(B.links.map(r=>({source:r.a,target:r.b,t:r.t}))).id(n=>n.id).distance(l=>l.t==='subsidiary'?26:40).strength(.35))
+  .force('charge',d3.forceManyBody().strength(-48).distanceMax(260)).force('collide',d3.forceCollide(8)).force('r',d3.forceRadial(n=>Math.min(n.d,3)*92).strength(.33));
+ for(let i=0;i<260;i++)sim.tick();
+ const out={};ns.forEach(n=>out[n.id]=n);return out;
+}
+
+/* load a network into a stage with an entrance */
+function load(S,origin,mk,{deg=2,cap=80,t0}={}){
+ S.restore&&S.restore();S.restore=null;S.ring=null;S.swirl=null;S.parts=[];S.fg.selectAll('*').remove();
+ S.nodes.clear();S.links.clear();S.eg.selectAll('*').remove();S.ng.selectAll('*').remove();S.pg.selectAll('*').remove();
+ S.origin=origin;S.motion=ENTR[mk];S.settled=false;S.k=S.kT=1.6;S.tx=S.ty=0;S.dimmed=null;S.hotLinks=null;
+ const B=S.B=bfs(origin,deg,cap);t0=t0??S.t;
+ mkNode(S,origin,0,{fx:0,fy:0,born:t0,simAt:t0,nd:500});
+ if(G.reduced){fadeIn(S,B,t0);return}
+ S.motion.setup(S,B,t0);
+ S.loadedAt=t0;S.sim.alpha(Math.max(S.sim.alpha(),.6));
+}
+function fadeIn(S,B,t0){
+ const fin=settleLayout(B);S.motion={};
+ for(const id of B.q){const n=S.nodes.get(id)||mkNode(S,id,B.dist.get(id));Object.assign(n,{x:fin[id].x,y:fin[id].y,born:t0,simAt:t0,style:(n,t)=>[1,cl((t-t0)/220)]})}
+ for(const r of B.links)mkLink(S,r,{born:t0,dur:220});
+ S.loadedAt=t0;S.loadEnd=t0+220;S.sim.alpha(.05);
+}
+
+/* ================= build page ================= */
+function build(){
+ $('grid').innerHTML=MOTIONS.map(m=>`<article class="card"><div class="stage" id="st-${m.k}"><span class="letter">${m.L}</span><span class="timer" id="tm-${m.k}"></span></div>
+ <div class="meta"><h3>${m.L} · ${m.name}<button class="replay" data-k="${m.k}">replay</button></h3><p>${m.desc}</p>
+ <dl><dt>feels</dt><dd>${m.feel}</dd><dt>helps read</dt><dd>${m.reads}</dd></dl></div></article>`).join('');
+ $('cmp').innerHTML=MOTIONS.map(m=>`<tr><td><b>${m.L}</b> ${m.name}</td><td>${m.meta}</td><td>${m.reads}</td><td>${m.risk}</td></tr>`).join('');
+ const opts=MOTIONS.map(m=>`<option value="${m.k}">${m.L} · ${m.name}</option>`).join('');$('openMotion').innerHTML=opts;$('exMotion').innerHTML=opts;
+ for(const m of MOTIONS){
+  const S=Stage($('st-'+m.k),{label:`entrance ${m.L}, ${m.name}`});S.key=m.k;
+  S.play=()=>{$('tm-'+m.k).textContent='';load(S,G.origin,m.k,{t0:S.t+250})};
+  S.done=s=>{$('tm-'+m.k).textContent=`settled in ${s.toFixed(1)} s`+(G.speed!==1?` at ${G.speed}× speed`:'')};
+  S.pending=true;stages.push(S);
+ }
+ document.querySelectorAll('.replay[data-k]').forEach(b=>b.onclick=()=>stages.find(s=>s.key===b.dataset.k).play());
+ $('all').onclick=()=>stages.forEach(s=>s.visible?s.play():s.pending=true);
+ $('origin').onchange=e=>{G.origin=+e.target.value;$('all').click();exReset()};
+ $('speed').querySelectorAll('button').forEach(b=>b.onclick=()=>{G.speed=+b.dataset.v;$('speed').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+ $('curved').onchange=e=>G.curved=e.target.checked;
+ $('idle').onchange=e=>G.idle=e.target.checked;
+ if(G.reduced){$('rm').hidden=false;$('rmBtn').onclick=()=>{G.reduced=false;$('rm').hidden=true;$('all').click()}}
+ buildOpen();buildExplore();
+}
+
+/* ---------- global → network ---------- */
+function buildOpen(){
+ const host=$('s-open'),S=Stage(host,{w:900,h:520,label:'global view opening into a network'});
+ const congs=E.filter(e=>e.t==='conglomerate').slice(0,9);
+ const pos=congs.map((e,i)=>{const a=i/congs.length*6.283+.4,r=150+(i%3)*40;return{e,x:Math.cos(a)*r*1.35,y:Math.sin(a)*r*.85}});
+ const gb=S.svg.insert('g',':first-child'),gl=gb.append('g'),gn=gb.append('g');
+ const pairs=[];pos.forEach((a,i)=>pos.forEach((b,j)=>{if(j>i&&(i*7+j*3)%4===0)pairs.push([a,b])}));
+ const lines=gl.selectAll('line').data(pairs).join('line').attr('stroke','#8fa3bf').attr('stroke-opacity',.3).attr('stroke-width',.8);
+ const discs=gn.selectAll('g').data(pos).join('g').style('cursor','pointer').attr('tabindex',0).attr('role','button').attr('aria-label',p=>'open '+p.e.name);
+ discs.append('circle').attr('r',15).attr('fill','#fff').attr('stroke','#425677').attr('stroke-width',3);
+ discs.append('path').attr('d',SHAPE.conglomerate).attr('fill','#27303e').attr('transform','scale(1.15)');
+ discs.append('text').attr('y',32).attr('text-anchor','middle').attr('fill','#c9d6e8').attr('font-size',12).text(p=>p.e.name);
+ let mode='global',sel=null,tw=null;
+ const place=()=>{discs.attr('transform',p=>`translate(${p.cx??p.x},${p.cy??p.y})`).attr('opacity',p=>p.o??1);
+  lines.attr('x1',d=>d[0].cx??d[0].x).attr('y1',d=>d[0].cy??d[0].y).attr('x2',d=>d[1].cx??d[1].x).attr('y2',d=>d[1].cy??d[1].y).attr('stroke-opacity',d=>.3*Math.min(d[0].o??1,d[1].o??1))};
+ place();S.camOn=false;
+ S.onFrame=t=>{if(!tw)return;const q=cl((t-tw.t0)/tw.dur);tw.fn(q);place();if(q>=1){const f=tw.end;tw=null;f&&f()}};
+ const open=p=>{if(mode!=='global')return;mode='opening';sel=p;$('openHint').textContent='';
+  if(G.reduced){pos.forEach(o=>o.o=0);place();finishOpen();return}
+  const t0=S.t;
+  tw={t0,dur:750,fn:q=>{pos.forEach(o=>{if(o===p){o.cx=lerp(o.x,0,eInOut(q));o.cy=lerp(o.y,0,eInOut(q));o.o=1-cl((q-.6)/.4)}
+   else{const d=Math.hypot(o.x,o.y)||1,e=d3.easeCubicIn(q);o.cx=o.x+o.x/d*90*e;o.cy=o.y+o.y/d*90*e;o.o=1-e}})},end:finishOpen};
+ };
+ function finishOpen(){mode='network';S.camOn=true;S.cam.attr('transform',null);load(S,sel.e.id,$('openMotion').value,{t0:S.t});S.k=S.kT=1;$('back').hidden=false;$('openHint').textContent='back returns to the global view'}
+ $('back').onclick=()=>{if(mode!=='network')return;mode='closing';$('back').hidden=true;
+  const t=S.t,maxD=Math.max(...[...S.nodes.values()].map(n=>n.d));
+  const o0=S.nodes.get(S.origin);if(o0){o0.dieAt=t+maxD*230+260;o0.dd=420;o0.style=null}
+  for(const n of S.nodes.values()){if(n.id===S.origin)continue;n.dieAt=t+(maxD-n.d)*230+Math.random()*140;n.dd=440;n.style=null;n.born=-1e9}
+  for(const l of S.links.values()){const outer=l.source.d>=l.target.d?l.source:l.target;l.dieAt=outer.dieAt-60;l.ddur=360;l.style=null;l.grow=true;l.from=(outer===l.source?l.target:l.source).id;l.born=-1e9;l.dur=1}
+  S.parts=[];S.motion={step:(S,tt)=>{for(const n of S.nodes.values())if(n.dieAt!=null&&tt>n.dieAt){const p=S.nodes.get(n.parentId)||S.nodes.get(S.origin);const q=cl((tt-n.dieAt)/n.dd);n.x=lerp(n.x,p.x,q*.25);n.y=lerp(n.y,p.y,q*.25)}}};
+  const end=t+maxD*230+330;
+  tw={t0:end,dur:650,fn:q=>{pos.forEach(o=>{const e=eOut(q);if(o===sel){o.cx=lerp(0,o.x,e);o.cy=lerp(0,o.y,e);o.o=e}else{const d=Math.hypot(o.x,o.y)||1;o.cx=o.x+o.x/d*90*(1-e);o.cy=o.y+o.y/d*90*(1-e);o.o=e}})},
+   end:()=>{mode='global';S.camOn=false;S.nodes.clear();S.links.clear();$('openHint').textContent='select a conglomerate'}};
+  // hold global tween until network has withered
+  const hold=tw;tw=null;setTimeoutStage(S,end,()=>{tw=hold;tw.t0=S.t});
+ };
+ discs.on('click',(ev,p)=>open(p)).on('keydown',(ev,p)=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();open(p)}});
+ S.play=()=>{};stages.push(S);
+}
+function setTimeoutStage(S,at,fn){const prev=S.onFrame;S.onFrame=t=>{prev&&prev(t);if(at!=null&&t>=at){at=null;fn()}}}
+
+/* ---------- explore: hover lean + re-origin ---------- */
+let exReset=()=>{};
+function buildExplore(){
+ const host=$('s-explore'),S=Stage(host,{w:900,h:520,interactive:true,label:'explore a network'});
+ S.play=()=>load(S,G.origin,$('exMotion').value,{t0:S.t+200});
+ exReset=()=>S.visible?S.play():S.pending=true;
+ $('exReset').onclick=exReset;$('exMotion').onchange=exReset;
+ S.pending=true;stages.push(S);
+ const tag=S.fg.append('g').attr('class','tag');
+ let pulseTimer=null;
+ S.bindNodes=sel=>sel.on('mouseenter',(ev,n)=>hover(n)).on('mouseleave',()=>hover(null)).on('click',(ev,n)=>reOrigin(n.id))
+  .attr('tabindex',0).attr('role','button').attr('aria-label',n=>n.e.name).on('focus',(ev,n)=>hover(n)).on('blur',()=>hover(null)).on('keydown',(ev,n)=>{if(ev.key==='Enter')reOrigin(n.id)});
+ function hover(n){
+  tag.selectAll('*').remove();S.sim.force('lean',null);
+  if(!n||n.dieAt!=null){S.dimmed=null;S.hotLinks=null;return}
+  const nb=new Set([n.id]),hot=new Set();
+  for(const l of S.links.values()){if(l.source===n||l.target===n){nb.add(l.source.id);nb.add(l.target.id);hot.add(l.r.i)}}
+  // path to origin
+  const path=[];let v=n.id;while(S.B.par.has(v)&&v!==S.origin){const r=S.B.par.get(v);path.push(r);hot.add(r.i);v=r.a===v?r.b:r.a;nb.add(v)}
+  S.dimmed=nb;S.hotLinks=hot;
+  // lean: neighbours drift gently toward the hovered node
+  S.sim.force('lean',a=>{for(const m of S.sim.nodes())if(m!==n&&nb.has(m.id)){m.vx+=(n.x-m.x)*.006;m.vy+=(n.y-m.y)*.006}});S.sim.alpha(Math.max(S.sim.alpha(),.08));
+  // pulse travels from origin along the path
+  let t=S.t;path.reverse().forEach(r=>{const l=S.links.get(r.i);if(!l)return;const fromOrigin=S.B.dist.get(r.a)<S.B.dist.get(r.b)?r.a:r.b;
+   S.parts.push({l,t0:t,dur:340,tail:220,r:2.6,col:'#fff',rev:l.from!==fromOrigin});t+=300});
+  const b=tag.append('text').attr('text-anchor','middle').text(n.e.name);
+  tag.attr('transform',`translate(${n.x},${n.y-16})`);
+  const bb=b.node().getBBox();tag.insert('rect','text').attr('x',bb.x-6).attr('y',bb.y-3).attr('width',bb.width+12).attr('height',bb.height+6);
+  S.tagged=n;
+ }
+ const prevFrame=S.onFrame;S.onFrame=t=>{prevFrame&&prevFrame(t);if(S.tagged&&S.dimmed)tag.attr('transform',`translate(${S.tagged.x},${S.tagged.y-16/S.k*1.6})`)};
+ function reOrigin(id){
+  if(id===S.origin)return;hover(null);S.tagged=null;
+  const t=S.t,old=S.B,B=bfs(id,2,80),keep=new Set(B.q.filter(x=>S.nodes.has(x)&&S.nodes.get(x).dieAt==null));
+  // wither: leaves first, back along their old line toward their old parent
+  const maxD=Math.max(...[...S.nodes.values()].map(n=>n.d));
+  for(const n of S.nodes.values())if(!keep.has(n.id)&&n.dieAt==null){n.dieAt=t+(maxD-n.d)*110+Math.random()*120;n.dd=420;
+   const p=old.par.get(n.id);n.parentId=p?(p.a===n.id?p.b:p.a):S.origin}
+  for(const l of S.links.values())if(l.dieAt==null&&(!keep.has(l.r.a)||!keep.has(l.r.b))){const outer=keep.has(l.r.a)?l.target:l.source;
+   l.dieAt=outer.dieAt-40;l.ddur=420;l.style=null;l.grow=true;l.born=-1e9;l.dur=1;l.from=(outer===l.source?l.target:l.source).id}
+  // kept nodes: new degrees, origin glides to centre
+  const old0=S.nodes.get(S.origin);if(old0){old0.fx=null;old0.fy=null}
+  for(const k of keep){const n=S.nodes.get(k);n.d=B.dist.get(k);const p=B.par.get(k);n.parentId=p?(p.a===k?p.b:p.a):null;n.style=null;n.born=Math.min(n.born,t-1e4)}
+  const no=S.nodes.get(id);const sx=no.x,sy=no.y;S.origin=id;S.B=B;
+  const glide={t0:t,dur:900};
+  const mot=ENTR[$('exMotion').value];
+  // new entities: grow with the sprout logic from wherever they connect (works with every entrance)
+  ENTR.sprout.setup(S,B,t+380,{keep});
+  if(mot!==ENTR.sprout&&mot.ambient)S.motion=Object.assign({},ENTR.sprout,{ambient:mot.ambient});else S.motion=ENTR.sprout;
+  const baseStep=S.motion.step;
+  S.motion=Object.assign({},S.motion,{step:(S,tt)=>{baseStep&&baseStep(S,tt);
+   for(const n of S.nodes.values())if(n.dieAt!=null&&tt>n.dieAt){const p=S.nodes.get(n.parentId);if(p){const q=cl((tt-n.dieAt)/n.dd);n.x=lerp(n.x,p.x,q*.2);n.y=lerp(n.y,p.y,q*.2)}}
+   const q=eInOut(cl((tt-glide.t0)/glide.dur));no.fx=lerp(sx,0,q);no.fy=lerp(sy,0,q)}});
+  S.settled=false;S.loadedAt=t;S.sim.alpha(.7);S.refresh();
+ }
+}
+}
+</script>
+</body>
+</html>
