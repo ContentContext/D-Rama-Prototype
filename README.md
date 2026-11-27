@@ -33,6 +33,7 @@ cd scripts && python3 gen.py && mv data.json ..
 - **Entrance:** murmuration. Entities sweep in from the edges and settle in about 4 s; lines appear once both ends have landed. Changing origin or filters keeps remaining entities, flocks in new ones and lets removed ones drift away.
 - **Settled:** each entity drifts by under a pixel, so the layout itself never moves and orientation holds.
 - **Focus:** hovering, tapping or selecting an entity locks it in place and stills the whole map until focus is released.
+- **Trace to focus:** with something selected, hovering another entity highlights the shortest visible route back to the selection and says how many relationships apart they are; selecting it moves the focus there. On touch screens the first tap previews the route and a second tap selects.
 - **Labels:** the origin plus up to six best-connected neighbours (three on mobile) are always labelled, skipped when they would overlap.
 - **Lines:** straight, coloured by relationship type, dashed by source.
 - Reduced-motion preference shows the final layout immediately, with no drift.

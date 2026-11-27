@@ -272,6 +272,7 @@ function render(resize){
  if(!D)return;
  const[W,H]=size();svg.attr('viewBox',`0 0 ${W} ${H}`);
  if(resize&&scene){if(scene.kind==='detail'){fitTo(scene.box,false);return}if(scene.W===W&&scene.H===H)return}
+ delete $('note').dataset.base;st.preview=null;
  $('panels').innerHTML='';$('empty').hidden=true;st.focus=null;svg.node().classList.remove('dim');ov.selectAll('.tag').remove();
  if(!scene||scene.kind!==st.view||st.view==='global'){root.selectAll('*').remove();ov.selectAll('*').remove();scene=null;svg.node().classList.remove('dim')}
  st.view==='global'?drawGlobal(W,H,resize):drawDetail(W,H);
@@ -281,6 +282,7 @@ function tagAt(g,x,y,text,cls='tag'){
  const t=g.append('g').attr('class',cls);const tx=t.append('text').attr('x',x).attr('y',y).attr('text-anchor','middle').text(text);
  const b=tx.node().getBBox();t.insert('rect','text').attr('x',b.x-6).attr('y',b.y-3).attr('width',b.width+12).attr('height',b.height+6);return t;
 }
+function setTrace(msg){const el=$('note');if(msg){if(el.dataset.base==null)el.dataset.base=el.innerHTML;el.innerHTML=msg}else if(el.dataset.base!=null){el.innerHTML=el.dataset.base;delete el.dataset.base}}
 function overlayTags(list){ // list of {x,y,text,cls}; drawn in screen space so they stay legible at any zoom
  const tr=d3.zoomTransform(svg.node());ov.selectAll('.tag').remove();
  list.forEach(o=>tagAt(ov,tr.applyX(o.x),tr.applyY(o.y)+(o.dy||0),o.text))}
@@ -306,15 +308,26 @@ function drawGlobal(W,H,quiet){
  const nd=root.append('g').selectAll('g').data(nodes).join('g').attr('class','node').attr('tabindex',0).attr('role','button')
   .attr('aria-label',n=>`${n.e.name}, ${n.e.c}. press enter to open its network`)
   .on('mouseenter focus',(ev,n)=>hl({node:n.net})).on('mouseleave blur',()=>hl(st.sel))
-  .on('click',(ev,n)=>{ev.stopPropagation();st.sel={node:n.net};hl(st.sel);panelsCong(n.e)})
+  .on('click',(ev,n)=>{ev.stopPropagation();if(ev.pointerType==='touch'&&st.sel&&st.sel.node!=null&&st.sel.node!==n.net&&st.preview!==n){st.preview=n;hl({node:n.net});return}st.preview=null;st.sel={node:n.net};hl(st.sel);panelsCong(n.e)})
   .on('dblclick',(ev,n)=>go(n.e.id)).on('keydown',(ev,n)=>{if(ev.key==='Enter')go(n.e.id);if(ev.key===' '){ev.preventDefault();st.sel={node:n.net};hl(st.sel);panelsCong(n.e)}});
  nd.append('circle').attr('r',15).attr('fill','#fff').attr('stroke','#425677').attr('stroke-width',3);
  nd.append('use').attr('href','#s-conglomerate').attr('fill','#27303e').attr('transform','scale(1.15) translate(0,-.4)');
  let tags=[];
  function hl(s){
   ln.select('.g-link').classed('on',false);nd.classed('on',false);tags=[];nodes.forEach(n=>n.locked=false);
-  if(!s){svg.node().classList.remove('dim');st.focus=null;ov.selectAll('.tag').remove();return}
+  if(!s){svg.node().classList.remove('dim');st.focus=null;ov.selectAll('.tag').remove();setTrace(null);return}
   svg.node().classList.add('dim');st.focus=s;
+  const an=st.sel&&st.sel!==s&&st.sel.node!=null?st.sel.node:null;
+  if(an!=null&&s.node!=null&&s.node!==an){ // trace back to the network in focus
+   const a=Math.min(an,s.node),b=Math.max(an,s.node),dl=netLinks.find(d=>d.a===a&&d.b===b),shown=dl&&links.includes(dl);
+   if(shown)ln.filter(d=>d===dl).select('.g-link').classed('on',true);
+   nd.filter(n=>n.net===an||n.net===s.node).classed('on',true);
+   [s.node,an].forEach(k=>{pos[k].locked=true;tags.push({n:pos[k],text:pos[k].e.name})});
+   if(shown)tags.push({mid:dl,text:nf.format(dl.n)});
+   const A=esc(pos[s.node].e.name),Bn=esc(pos[an].e.name);
+   setTrace(dl?`<b>${A}</b> and <b>${Bn}</b> share ${nf.format(dl.n)} relationships${shown?'':' (fewer than the 12 drawn as a line)'}. select it to move the focus.`:`no relationships are recorded between <b>${A}</b> and <b>${Bn}</b>. select it to move the focus.`);
+   placeTags();return}
+  setTrace(null);
   const L=s.node!=null?links.filter(d=>d.a===s.node||d.b===s.node):[s];
   ln.filter(d=>L.includes(d)).select('.g-link').classed('on',true);
   const ids=new Set(s.node!=null?[s.node]:[s.a,s.b]);
@@ -419,7 +432,7 @@ function drawDetail(W,H){
  const nd=nen.merge(nsel);
  nd.attr('aria-label',n=>`${n.e.name}, ${NAMES[n.e.t]}, ${ord(n.d)} degree`)
   .on('mouseenter focus',(ev,n)=>{if(!n.leaving)hl({node:n})}).on('mouseleave blur',()=>hl(st.sel))
-  .on('click',(ev,n)=>{if(n.leaving)return;ev.stopPropagation();st.sel={node:n};hl(st.sel);panelsEnt(n)})
+  .on('click',(ev,n)=>{if(n.leaving)return;ev.stopPropagation();if(ev.pointerType==='touch'&&st.sel&&st.sel.node!==n&&st.preview!==n){st.preview=n;hl({node:n});return}st.preview=null;st.sel={node:n};hl(st.sel);panelsEnt(n)})
   .on('dblclick',(ev,n)=>{if(!n.leaving)go(n.id)}).on('keydown',(ev,n)=>{if(ev.key==='Enter'){st.sel={node:n};hl(st.sel);panelsEnt(n)}});
  nd.select('.oring').attr('display',n=>n.id===o?null:'none');
  nd.select('.ic').attr('href',n=>'#s-'+n.e.t).attr('fill','#fff');
@@ -467,15 +480,32 @@ function drawDetail(W,H){
   list.forEach(n=>{n.locked=true;n.fx=n.x;n.fy=n.y;n.vx=n.vy=0})}
  function hl(s){
   ep.classed('on',false);nd.classed('on',false);L.ag.selectAll('*').remove();tags=[];hot=new Set();
-  if(!s){svg.node().classList.remove('dim');st.focus=null;lockOn([]);ov.selectAll('.tag').remove();scene.dirty=true;return}
+  if(!s){svg.node().classList.remove('dim');st.focus=null;lockOn([]);ov.selectAll('.tag').remove();setTrace(null);scene.dirty=true;return}
   svg.node().classList.add('dim');st.focus=s;
   let Ls=[],N=new Set();
-  if(s.node){let v=s.node.id;N.add(v);while(B.par.has(v)){const r=B.par.get(v);Ls.push(r);v=r.a===v?r.b:r.a;N.add(v)}
+  const anchor=st.sel&&st.sel!==s?(st.sel.node?[st.sel.node]:st.sel.link?[st.sel.link.s,st.sel.link.t]:null):null;
+  const trace=s.node&&anchor&&!anchor.includes(s.node)?route(anchor,s.node):null;
+  const aName=anchor?(st.sel.node?esc(st.sel.node.e.name):'the selected relationship'):'';
+  if(trace){ // trace the hovered entity back to the thing in focus
+   Ls=trace.rels.concat(st.sel.link?[st.sel.link.r]:[]);trace.nodes.forEach(n=>N.add(n.id));anchor.forEach(a=>N.add(a.id));
+   tags.push({n:s.node,dy:-16});anchor.forEach((a,i)=>tags.push({n:a,dy:i?30:-16}));
+   lockOn([...new Set(trace.nodes.concat(anchor))]);
+   const k=trace.rels.length;setTrace(`<b>${esc(s.node.e.name)}</b> is ${k} ${k===1?'relationship':'relationships'} from <b>${aName}</b>. select it to move the focus.`);
+  }else if(s.node){
+   setTrace(anchor&&!anchor.includes(s.node)?`<b>${esc(s.node.e.name)}</b> has no visible route to <b>${aName}</b> in this view; showing its path to the origin.`:null);let v=s.node.id;N.add(v);while(B.par.has(v)){const r=B.par.get(v);Ls.push(r);v=r.a===v?r.b:r.a;N.add(v)}
    if(st.sel&&st.sel.node===s.node)adj[s.node.id].forEach(r=>{if(lmap.has(r.i)){Ls.push(r);N.add(r.a);N.add(r.b)}});
    tags.push({n:s.node,dy:-16});lockOn([s.node])}
-  else{Ls=[s.link.r];N.add(s.link.r.a).add(s.link.r.b);tags.push({n:s.link.s,dy:-16},{n:s.link.t,dy:30});lockOn([s.link.s,s.link.t])}
+  else if(!trace){setTrace(null);Ls=[s.link.r];N.add(s.link.r.a).add(s.link.r.b);tags.push({n:s.link.s,dy:-16},{n:s.link.t,dy:30});lockOn([s.link.s,s.link.t])}
   hot=new Set(Ls.map(r=>r.i));ep.filter(l=>hot.has(l.r.i)).classed('on',true).raise();nd.filter(n=>N.has(n.id)).classed('on',true);
   scene.dirty=true;
+ }
+ function route(from,to){ // shortest route over the relationships drawn right now
+  const g=new Map();for(const l of links){if(!g.has(l.s.id))g.set(l.s.id,[]);if(!g.has(l.t.id))g.set(l.t.id,[]);g.get(l.s.id).push(l);g.get(l.t.id).push(l)}
+  const prev=new Map(),q=[];from.forEach(a=>{prev.set(a.id,null);q.push(a.id)});
+  for(let i=0;i<q.length;i++){const u=q[i];if(u===to.id)break;for(const l of g.get(u)||[]){const v=l.s.id===u?l.t.id:l.s.id;if(!prev.has(v)){prev.set(v,l);q.push(v)}}}
+  if(!prev.has(to.id))return null;
+  const rels=[],ns=[to];let v=to.id;while(prev.get(v)){const l=prev.get(v);rels.push(l.r);v=l.s.id===v?l.t.id:l.s.id;ns.push(byId.get(v))}
+  return{rels,nodes:ns};
  }
  st._hl=hl;
  const pathD=(l,a,b)=>[(a.rx+b.rx)/2,(a.ry+b.ry)/2]; // straight lines: control point on the midpoint
