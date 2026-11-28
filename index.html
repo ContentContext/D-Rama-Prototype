@@ -109,6 +109,12 @@ button,input{font:inherit;color:inherit}
 .key ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:3px 10px}.key li{display:flex;align-items:center;gap:7px;white-space:nowrap}
 .key .x{position:absolute;right:4px;top:2px;background:none;border:0;color:var(--muted);width:36px;height:36px;cursor:pointer;font-size:20px;line-height:1}
 .ring-lab{fill:#9fb2cb;font-size:11px;pointer-events:none}
+.rkey{position:absolute;right:28px;bottom:50px;z-index:9;background:color-mix(in srgb,var(--strip) 88%,transparent);box-shadow:0 4px 12px #0004;padding:8px 6px 6px;min-width:168px;font-size:12px}
+.rkey h4{margin:0 8px 4px;font-weight:400;color:var(--muted);font-size:12px}
+.rkey button{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;padding:3px 8px;min-height:30px;cursor:default;text-align:left;border-radius:3px}
+.rkey button:hover,.rkey button:focus-visible{background:#ffffff10}
+.rkey b{font-weight:400;margin-left:auto;padding-left:10px;font-variant-numeric:tabular-nums;color:#dbe4f0}
+.rkey small{color:var(--muted);font-size:11px}
 .counts{position:absolute;right:28px;bottom:22px;display:flex;gap:18px;color:var(--muted);font-variant-numeric:tabular-nums;z-index:9}
 .counts span{display:flex;gap:7px;align-items:center}
 .note{position:absolute;left:44px;bottom:22px;right:220px;color:var(--muted);font-size:13px;z-index:6}
@@ -130,6 +136,8 @@ button,input{font:inherit;color:inherit}
  .panels{left:8px;right:64px;top:8px;bottom:auto;width:auto;max-height:46%}
  .strip .ico{padding:10px 12px!important}.strip .nm{flex-basis:calc(100% - 60px)!important}
  .key{right:64px;top:12px}
+ .rkey{right:12px;bottom:34px;min-width:0}.rkey h4{display:none}
+ body:has(.rkey:not([hidden])) .note{right:186px}
  .tools{right:12px;top:12px}.counts{right:12px;bottom:10px}.note{left:12px;bottom:40px;right:12px}
  .tbl{padding:16px 12px 60px}
 }
@@ -166,6 +174,7 @@ button,input{font:inherit;color:inherit}
    <button id="keyBtn" title="show colour key" aria-label="show colour key" aria-expanded="false" aria-controls="key"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke-width="2" aria-hidden="true"><path d="M3 6h16" stroke="#ff5c75"/><path d="M3 11h16" stroke="#007efc"/><path d="M3 16h16" stroke="#ff8c00"/></svg></button>
    <button id="tableBtn" title="view as table" aria-label="view as table" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#27303e" stroke-width="1.8"><path d="M2 4h16M2 10h16M2 16h16M7 2v16"/></svg></button>
   </div>
+  <div class="rkey" id="rkey" hidden role="group" aria-label="degree rings"></div>
   <div class="key" id="key" hidden role="region" aria-label="colour key"></div>
   <div class="tbl" id="tbl" hidden></div>
   <div class="empty" id="empty" hidden></div>
@@ -313,7 +322,7 @@ function overlayTags(list){ // list of {x,y,text,cls}; drawn in screen space so 
 /* ---------- global view ---------- */
 const CPOS={Malaysia:[.33,.22],'Hong Kong':[.72,.27],China:[.24,.7],Indonesia:[.62,.76],Singapore:[.47,.5],Thailand:[.14,.36]};
 function drawGlobal(W,H,quiet){
- fitGlobal(false);
+ fitGlobal(false);$('rkey').hidden=true;
  const rnd=d3.randomLcg(7),congs=E.filter(e=>e.t==='conglomerate'),byC=d3.group(congs,e=>e.c);
  const pad=W<700?.04:.1,P=x=>[(pad+x[0]*(1-2*pad))*W,(.08+x[1]*.84)*H];
  const cx=W/2,cy=H/2,R0=Math.max(W,H)*.75,T=clock.t,instant=quiet||MOTION.reduced;
@@ -509,7 +518,8 @@ function drawDetail(W,H){
    .each(function(g){d3.select(this).selectAll('stop').data(g.stops).join('stop').attr('offset',x=>x[0]).attr('stop-color','#9cc3e6').attr('stop-opacity',x=>x[1])});
   const circ=[{id:'rgh',r:outer*1.45,op:live.length?live[live.length-1].op:0}].concat(live.slice().reverse().map(r=>({id:'rg'+r.d,r:r.r,op:r.op})));
   L.rg.attr('opacity',fadeIn);
-  L.rg.selectAll('circle').data(circ,x=>x.id).join('circle').attr('cx',RG.cx).attr('cy',RG.cy).attr('r',x=>Math.max(0,x.r)).attr('fill',x=>`url(#${x.id})`).attr('opacity',x=>x.op);
+  L.rg.selectAll('circle').data(circ,x=>x.id).join('circle').attr('cx',RG.cx).attr('cy',RG.cy).attr('r',x=>Math.max(0,x.r)).attr('fill',x=>`url(#${x.id})`).attr('opacity',x=>x.op)
+   .attr('stroke',x=>RG.hi!=null&&x.id==='rg'+RG.hi?'#b9d4ee':'none').attr('stroke-opacity',.55).attr('stroke-width',1.4/k);
   const fs=11/k;
   L.rg.selectAll('text').data(live,r=>r.d).join('text').attr('class','ring-lab').attr('text-anchor','middle')
    .attr('x',RG.cx).attr('y',r=>RG.cy-r.r+fs*1.45).attr('font-size',fs).attr('opacity',r=>r.op*.8).text(r=>ordn(r.d)+' degree');
@@ -604,7 +614,16 @@ function drawDetail(W,H){
  }
  st._hl=hl;
  const pathD=(l,a,b)=>[(a.rx+b.rx)/2,(a.ry+b.ry)/2]; // straight lines: control point on the midpoint
- scene={kind:'detail',W,H,box,nodes,links,lmap,byId,L,RG,dirty:true,
+ // highlight one degree's band from the ring legend; the map holds still meanwhile
+ const hiDeg=d=>{
+  if(d==null){RG.hi=null;RG.dirty=true;hl(st.sel||null);return}
+  ep.classed('on',false);nd.classed('on',false);L.ag.selectAll('*').remove();ov.selectAll('.tag').remove();
+  svg.node().classList.add('dim');st.focus={ring:d};
+  nd.classed('on',n=>!n.leaving&&n.d===d);
+  if(d>0)ep.filter(l=>!l.leaving&&Math.max(l.s.d,l.t.d)===d&&Math.min(l.s.d,l.t.d)>=d-1).classed('on',true);
+  RG.list.forEach(r=>{r.opT=1});RG.hi=d;RG.dirty=true;scene.dirty=true;
+ };
+ scene={kind:'detail',W,H,box,nodes,links,lmap,byId,L,RG,hiDeg,dirty:true,
   frame(t,dt){
    frames++;
    const k=kNow();
@@ -635,11 +654,26 @@ function drawDetail(W,H){
   }};
  if(prev)fitTo(box,true);else fitTo(box,false);
  if(settled)placeLabels();
+ ringKey(B,B0);
  scene.placeLabels=placeLabels;
  const hidden=st.rel.size<REL.length||st.ent.size<6||st.src.size<4;
  $('note').innerHTML=B.trunc||etrunc?`showing <b>${nf.format(nodes.length)}</b> of <b>${nf.format(full)}</b> entities within ${st.deg} degrees, the best connected at each degree${etrunc?` and ${nf.format(edges.length)} relationships`:''}. lower the degree or hide types to see the rest.`
   :`${nodes.length<2?'no connected entities match the current filters. ':''}hover or select an entity to hold the map still; double-click an entity to make it the origin.${hidden?' some types are hidden.':''}`;
  $('counts').innerHTML=`<span title="entities">${icon('company','#9fb2cb',12)}${icon('individual','#9fb2cb',12)} ${nf.format(nodes.length)}</span><span title="relationships">${lines()} ${nf.format(edges.length)}</span>`;
+}
+
+/* ---------- ring legend (always shown with a network) ---------- */
+function ringKey(B,B0){
+ const el=$('rkey');el.hidden=!!st.table;
+ const shown=d3.rollup(B.q,v=>v.length,id=>B.dist.get(id)),all=d3.rollup(B0.q,v=>v.length,id=>B0.dist.get(id));
+ const maxD=d3.max(shown.keys())||0;
+ const glyph=d=>`<svg width="26" height="26" viewBox="-13 -13 26 26" aria-hidden="true">${d3.range(1,maxD+1).map(i=>`<circle r="${2.5+i*(10/maxD)}" fill="none" stroke="${i===d?'#c9dcf0':'#6f89aa'}" stroke-opacity="${i===d?1:.35}" stroke-width="${i===d?1.6:.8}"/>`).join('')}<circle r="1.8" fill="${d===0?'#fff':'#9fb2cb'}"/></svg>`;
+ const row=(d,label)=>{const n=shown.get(d)||0,a=all.get(d)||0;
+  return`<button data-d="${d}" aria-label="${label}: ${n} entities${a>n?` of ${a}`:''}">${glyph(d)}<span>${label}</span><b>${nf.format(n)}${a>n?`<small> / ${nf.format(a)}</small>`:''}</b></button>`};
+ el.innerHTML=`<h4>degrees of separation</h4>`+row(0,'centre')+d3.range(1,maxD+1).map(d=>row(d,ord(d)+' degree')).join('');
+ el.querySelectorAll('button').forEach(b=>{const d=+b.dataset.d;
+  const on=()=>scene&&scene.hiDeg&&scene.hiDeg(d),off=()=>{scene&&scene.hiDeg&&scene.hiDeg(null)};
+  b.onmouseenter=on;b.onfocus=on;b.onmouseleave=off;b.onblur=off;});
 }
 
 /* ---------- colour key ---------- */
@@ -683,7 +717,7 @@ function clearSel(){st.sel=null;$('panels').innerHTML='';st._hl&&st._hl(null);re
 
 /* ---------- table alternative ---------- */
 function renderTable(){
- const t=$('tbl');t.hidden=!st.table;$('counts').hidden=$('note').hidden=st.table;if(!st.table||!D)return;
+ const t=$('tbl');t.hidden=!st.table;$('counts').hidden=$('note').hidden=st.table;$('rkey').hidden=st.table||st.view!=='detail';if(!st.table||!D)return;
  if(st.view==='global'){
   const rows=[...netLinks].sort((x,y)=>y.n-x.n);const cn=n=>E.find(e=>e.t==='conglomerate'&&e.net===n);
   t.innerHTML=`<table><caption class="lbl" style="text-align:left;padding-bottom:10px">relationships between conglomerate networks</caption><thead><tr><th>network</th><th>network</th><th class="n">relationships</th><th>by type</th></tr></thead><tbody>${rows.map(d=>`<tr><td>${esc(cn(d.a).name)}</td><td>${esc(cn(d.b).name)}</td><td class="n">${nf.format(d.n)}</td><td>${Object.entries(d.by).map(([k,v])=>`<span style="white-space:nowrap;margin-right:14px"><span class="dot" style="background:var(--${k})"></span>${k} ${v}</span>`).join(' ')}</td></tr>`).join('')}</tbody></table>`;

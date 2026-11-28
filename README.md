@@ -38,6 +38,7 @@ cd scripts && python3 gen.py && mv data.json ..
 - **Cards beside the map:** selecting an entity, relationship or network stacks compact cards in a column on the left; the map re-frames into the remaining space (on phones the cards sit above the map).
 - **Colour key:** the round key button opens a panel explaining relationship colours, source line styles, entity shapes and rings; it remembers whether you left it open.
 - **Degree rings:** in a network, each degree of separation sits in its own band, drawn as a faint ring whose tint gathers at its edge. When a network is too large to draw, the 300-entity limit is shared across degrees so every ring stays represented.
+- **Ring legend:** whenever a network is open, a small legend at the bottom right lists the centre and each degree with how many entities it holds (shown of total, when the map is trimmed). Hovering or focusing a row highlights that ring and its entities.
 - **Labels:** the origin plus up to six best-connected neighbours (three on mobile) are always labelled, skipped when they would overlap.
 - **Lines:** straight, coloured by relationship type, dashed by source.
 - Reduced-motion preference shows the final layout immediately, with no drift.
