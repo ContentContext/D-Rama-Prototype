@@ -77,32 +77,38 @@ button,input{font:inherit;color:inherit}
 .tag rect{fill:var(--map);stroke:#fff}
 .ov{pointer-events:none}.lab rect{fill:#283246;fill-opacity:.88}.lab text{fill:#dbe4f0;font-size:12px}.lab.o text{fill:#fff;font-size:13px;font-weight:500}.lab.o rect{stroke:#6f89aa;stroke-width:1}.lab.hid{display:none}.dim .lab{opacity:.35!important}
 .tag text{fill:#fff}
-.panels{position:absolute;left:44px;top:40px;width:min(420px,calc(100% - 88px));z-index:6;pointer-events:none}
-.card{display:grid;grid-template-columns:84px 1fr;background:var(--strip);box-shadow:0 6px 18px #0005;pointer-events:auto}
-.card .ic{background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:12px 0 12px}
-.card .ic button{background:none;border:0;width:44px;height:36px;cursor:pointer;display:grid;place-items:center}
+.panels{position:absolute;left:16px;top:16px;bottom:52px;width:296px;z-index:6;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;display:flex;flex-direction:column}
+.panels:empty{display:none}.panels{pointer-events:none}.panels>*{pointer-events:auto}
+.card{display:grid;grid-template-columns:52px 1fr;background:var(--strip);box-shadow:0 4px 12px #0004;flex:none}
+.card .ic{background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px;padding:6px 0 8px}
+.card .ic button{background:none;border:0;width:44px;height:40px;cursor:pointer;display:grid;place-items:center}
 .card .ic button:disabled{cursor:default;opacity:.35}
-.card .ord{color:var(--muted);font-size:13px}
-.card .bd{padding:14px 18px 14px}
-.card h3{margin:0;font-size:17px;font-weight:400;display:flex;gap:8px;align-items:baseline}
+.card .ord{color:var(--muted);font-size:12px}
+.card .bd{padding:10px 12px 11px}
+.card h3{margin:0;font-size:15px;line-height:1.3;font-weight:400;display:flex;gap:8px;align-items:baseline}
 .card h3 .x{color:var(--muted)}
-.card .nat{color:var(--muted);font-size:13px;min-height:4px;margin-bottom:8px}
-.card dl{display:grid;grid-template-columns:96px 1fr;gap:3px 10px;margin:0;font-size:14px}
+.card .nat{color:var(--muted);font-size:12px;min-height:2px;margin-bottom:6px}
+.card dl{display:grid;grid-template-columns:76px 1fr;gap:2px 8px;margin:0;font-size:13px}
 .card dt{color:var(--muted)}
 .card dd{margin:0;display:flex;gap:6px;align-items:center}
 .flag{margin-left:auto;align-self:start;fill:var(--accent)}
-.link{display:flex;align-items:center;gap:14px;padding:10px 0 10px 41px;position:relative;min-height:70px;pointer-events:auto}
-.link::before{content:"";position:absolute;left:41px;top:0;bottom:0;width:1px;background:var(--c)}
-.chip{display:inline-flex;font-size:14px;border:1px solid var(--c);margin-left:24px;flex-wrap:wrap;max-width:300px}
+.link{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 0 8px 26px;position:relative;min-height:48px;flex:none}
+.link::before{content:"";position:absolute;left:26px;top:0;bottom:0;width:1px;background:var(--c)}
+.chip{display:inline-flex;font-size:13px;border:1px solid var(--c);margin-left:14px;flex-wrap:wrap;max-width:250px}
 .chip span{padding:1px 7px}
 .chip span:first-child{background:var(--c);color:#13171f}
 .chip .det{flex-basis:100%;border-top:1px solid var(--c);font-size:13px;color:#e6ebf2}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-left:24px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-left:14px}
 .chips .chip{margin:0}
 .box{display:inline-block;border:1px solid #fff;padding:0 6px;background:var(--map);font-variant-numeric:tabular-nums}
 .tools{position:absolute;right:28px;top:28px;display:flex;flex-direction:column;gap:12px;z-index:9}
 .tools button{width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#27303e;box-shadow:0 4px 12px #0006;cursor:pointer;display:grid;place-items:center}
 .tools button[aria-pressed=true]{background:#fff;box-shadow:0 0 0 3px var(--accent),0 4px 12px #0006}
+.key{position:absolute;right:84px;top:28px;width:236px;max-height:calc(100% - 100px);overflow:auto;background:var(--strip);box-shadow:0 6px 18px #0006;z-index:9;padding:12px 14px 10px;font-size:13px}
+.key h4{margin:8px 0 4px;font-weight:400;color:var(--muted);font-size:12px}.key h4:first-of-type{margin-top:0}
+.key ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:3px 10px}.key li{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.key .x{position:absolute;right:4px;top:2px;background:none;border:0;color:var(--muted);width:36px;height:36px;cursor:pointer;font-size:20px;line-height:1}
+.ring-lab{fill:#9fb2cb;font-size:11px;pointer-events:none}
 .counts{position:absolute;right:28px;bottom:22px;display:flex;gap:18px;color:var(--muted);font-variant-numeric:tabular-nums;z-index:9}
 .counts span{display:flex;gap:7px;align-items:center}
 .note{position:absolute;left:44px;bottom:22px;right:220px;color:var(--muted);font-size:13px;z-index:6}
@@ -121,7 +127,9 @@ button,input{font:inherit;color:inherit}
  .search{grid-row:1}.strip{grid-row:2}.main{grid-row:3;min-height:70vh}.side{grid-row:4}
  .sugg{top:72px}
  .strip{flex-wrap:wrap}.strip .cell{padding:10px 16px;white-space:normal;border-right:0}.strip .nm{flex-basis:calc(100% - 80px)!important}.strip .ct{grid-template-columns:repeat(2,auto)}
- .panels{left:12px;top:12px;width:calc(100% - 80px)}
+ .panels{left:8px;right:64px;top:8px;bottom:auto;width:auto;max-height:46%}
+ .strip .ico{padding:10px 12px!important}.strip .nm{flex-basis:calc(100% - 60px)!important}
+ .key{right:64px;top:12px}
  .tools{right:12px;top:12px}.counts{right:12px;bottom:10px}.note{left:12px;bottom:40px;right:12px}
  .tbl{padding:16px 12px 60px}
 }
@@ -155,8 +163,10 @@ button,input{font:inherit;color:inherit}
   <div class="panels" id="panels" aria-live="polite"></div>
   <div class="tools">
    <button id="home" title="global view" aria-label="back to global view"><svg width="22" height="22" viewBox="-9 -9 18 18" fill="#27303e"><use href="#s-conglomerate"/></svg></button>
+   <button id="keyBtn" title="show colour key" aria-label="show colour key" aria-expanded="false" aria-controls="key"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke-width="2" aria-hidden="true"><path d="M3 6h16" stroke="#ff5c75"/><path d="M3 11h16" stroke="#007efc"/><path d="M3 16h16" stroke="#ff8c00"/></svg></button>
    <button id="tableBtn" title="view as table" aria-label="view as table" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#27303e" stroke-width="1.8"><path d="M2 4h16M2 10h16M2 16h16M7 2v16"/></svg></button>
   </div>
+  <div class="key" id="key" hidden role="region" aria-label="colour key"></div>
   <div class="tbl" id="tbl" hidden></div>
   <div class="empty" id="empty" hidden></div>
   <p class="note" id="note"></p>
@@ -171,7 +181,7 @@ const ENT=['company','individual','conglomerate','family'], GRP=['organisation',
 const SRC={official:'',leaked:'1 2.5',media:'7 2 1.5 2',unconfirmed:'4 3'};
 const NAMES={company:'company',individual:'individual',conglomerate:'conglomerate',family:'family group',organisation:'organisation',government:'government'};
 const PLUR={conglomerate:'conglomerates',company:'companies',family:'family groups',individual:'individuals',government:'government',organisation:'organisations'};
-const CAP=260, ECAP=1100;
+const CAP=300, ECAP=1200;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=new Intl.NumberFormat('en-GB');
 const ord=n=>n+(['th','st','nd','rd'][(n%100>10&&n%100<14)?0:n%10]||'th');
@@ -207,6 +217,9 @@ function init(d){
  new ResizeObserver(()=>render(true)).observe($('main'));
  bindSearch();
  $('home').onclick=()=>go('global');
+ buildKey();
+ try{if(localStorage.getItem('dr-key')==='1')toggleKey(true)}catch(e){}
+ $('keyBtn').onclick=()=>toggleKey();
  $('tableBtn').onclick=()=>{st.table=!st.table;const b=$('tableBtn');b.setAttribute('aria-pressed',st.table);b.title=b.ariaLabel=st.table?'back to map view':'view as table';b.innerHTML=st.table?MAPI:TBLI;renderTable()};
  addEventListener('keydown',e=>{if(e.key==='Escape')clearSel()});
  addEventListener('hashchange',route);route();
@@ -248,7 +261,7 @@ function strip(){
   <div class="cell ct">${['conglomerate','family','government','company','individual','organisation'].map(k=>`<span>${icon(k)}<span class="lbl">${PLUR[k]}</span><b>${nf.format(c[k]||0)}</b></span>`).join('')}</div>`;
  }else{
   const e=E[st.origin];
-  s.innerHTML=`<div class="cell" style="padding-inline:28px">${icon(e.t,'#fff',26)}</div>`+
+  s.innerHTML=`<div class="cell ico" style="padding-inline:28px">${icon(e.t,'#fff',26)}</div>`+
    `<div class="cell nm" style="flex:1 1 auto"><span style="font-size:17px">${esc(e.name)} ${e.s==='deceased'?'<span class="lbl">(deceased)</span>':''}</span><span class="lbl">${esc(e.nat)||NAMES[e.t]}</span></div>`+
    facts(e).map(([k,v])=>`<div class="cell"><span class="lbl">${esc(k)}</span><span>${v}</span></div>`).join('');
  }
@@ -260,7 +273,7 @@ function facts(e){
   case'individual':return[['nationality',esc(e.x.nationality||e.c)],['status',status],['associated to',asc(fam)]];
   case'family':return[['head of family',asc(E[e.x.head])],['country',esc(e.c)],['associated to',asc(e.x.conglomerate!=null?E[e.x.conglomerate]:null)]];
   case'company':return[['type',esc(e.x.type)],['country',esc(e.c)],['status',status],['associated to',asc(fam)]];
-  case'conglomerate':return[['country',esc(e.c)],['entities',underTxt(e.net)],['status',status],['associated to',asc(E[e.x.family])]];
+  case'conglomerate':return[['country',esc(e.c)],['entities',underTxt(e.net,1)],['status',status],['associated to',asc(E[e.x.family])]];
   default:return[['country',esc(e.c)],['type',esc(e.x.type)]];
  }
 }
@@ -291,16 +304,16 @@ function tagAt(g,x,y,text,cls='tag'){
  const t=g.append('g').attr('class',cls);const tx=t.append('text').attr('x',x).attr('y',y).attr('text-anchor','middle').text(text);
  const b=tx.node().getBBox();t.insert('rect','text').attr('x',b.x-6).attr('y',b.y-3).attr('width',b.width+12).attr('height',b.height+6);return t;
 }
-const underTxt=k=>{const c=netCount[k];if(!c)return'0 entities';return`${nf.format(c.n)} entities`+(c.other?` incl. ${c.other} other conglomerate${c.other>1?'s':''}`:'')};
+const underTxt=(k,short)=>{const c=netCount[k];if(!c)return short?'0':'0 entities';const o=c.other?`incl. ${c.other} other conglomerate${c.other>1?'s':''}`:'';return short?nf.format(c.n)+(o?` (${o})`:''):`${nf.format(c.n)} entities`+(o?' '+o:'')};
 function setTrace(msg){const el=$('note');if(msg){if(el.dataset.base==null)el.dataset.base=el.innerHTML;el.innerHTML=msg}else if(el.dataset.base!=null){el.innerHTML=el.dataset.base;delete el.dataset.base}}
 function overlayTags(list){ // list of {x,y,text,cls}; drawn in screen space so they stay legible at any zoom
  const tr=d3.zoomTransform(svg.node());ov.selectAll('.tag').remove();
- list.forEach(o=>tagAt(ov,tr.applyX(o.x),tr.applyY(o.y)+(o.dy||0),o.text))}
+ const[W]=size();list.forEach(o=>{const g=tagAt(ov,tr.applyX(o.x),tr.applyY(o.y)+(o.dy||0),o.text),bb=g.node().getBBox(),dx=Math.max(0,6-bb.x)-Math.max(0,bb.x+bb.width-(W-6));if(dx)g.attr('transform',`translate(${dx},0)`)})}
 
 /* ---------- global view ---------- */
 const CPOS={Malaysia:[.33,.22],'Hong Kong':[.72,.27],China:[.24,.7],Indonesia:[.62,.76],Singapore:[.47,.5],Thailand:[.14,.36]};
 function drawGlobal(W,H,quiet){
- svg.call(zoom.transform,d3.zoomIdentity);
+ fitGlobal(false);
  const rnd=d3.randomLcg(7),congs=E.filter(e=>e.t==='conglomerate'),byC=d3.group(congs,e=>e.c);
  const pad=W<700?.04:.1,P=x=>[(pad+x[0]*(1-2*pad))*W,(.08+x[1]*.84)*H];
  const cx=W/2,cy=H/2,R0=Math.max(W,H)*.75,T=clock.t,instant=quiet||MOTION.reduced;
@@ -378,23 +391,57 @@ function bfs(o,maxD,cap){
    dist.set(v,du+1);par.set(v,r);q.push(v)}}
  return{dist,par,q,trunc};
 }
-function fitTo(box,animate){
- const[W,H]=size(),k=Math.min(2.2,.9*Math.min(W/Math.max(80,box.x1-box.x0+60),H/Math.max(80,box.y1-box.y0+60)));
- const T=d3.zoomIdentity.translate(W/2-k*(box.x0+box.x1)/2,H/2-k*(box.y0+box.y1)/2).scale(k);
- if(animate&&!MOTION.reduced)svg.transition().duration(1800).ease(d3.easeCubicInOut).call(zoom.transform,T);else svg.call(zoom.transform,T);
+function insets(){ // space taken by the card column: left on desktop, top on narrow screens
+ const p=$('panels');if(!p.children.length||st.table)return{l:0,t:0};
+ const m=$('main').getBoundingClientRect(),r=p.getBoundingClientRect();
+ return innerWidth<=860?{l:0,t:Math.max(0,r.bottom-m.top+6)}:{l:Math.max(0,r.right-m.left+8),t:0};
+}
+// when a network is too big to draw, share the space between degrees so every ring stays represented,
+// keeping in each degree the entities most connected to what is already shown
+function trimDeg(B,cap){
+ const byD=d3.group(B.q.slice(1),id=>B.dist.get(id)),Ds=[...byD.keys()].sort((a,b)=>a-b),keep=new Set([B.q[0]]);
+ let left=cap-1;
+ Ds.forEach((d,i)=>{
+  const quota=Math.floor(left/(Ds.length-i));
+  const cand=byD.get(d).filter(id=>{const r=B.par.get(id);return keep.has(r.a===id?r.b:r.a)});
+  const sc=new Map(cand.map(id=>[id,adj[id].reduce((n,r)=>n+(keep.has(r.a===id?r.b:r.a)?1:0),0)+(E[id].t==='company'||E[id].t==='conglomerate'?.5:0)]));
+  cand.sort((a,b)=>sc.get(b)-sc.get(a)).slice(0,quota).forEach(id=>keep.add(id));
+  left=cap-keep.size;
+ });
+ const q=B.q.filter(id=>keep.has(id));
+ return{q,dist:new Map(q.map(id=>[id,B.dist.get(id)])),par:new Map(q.filter(id=>B.par.has(id)).map(id=>[id,B.par.get(id)])),trunc:true};
+}
+function fitTo(box,animate,dur=1800){
+ const[W,H]=size(),{l,t}=insets();lastInset=l+','+Math.round(t/20);const aw=W-l,ah=H-t-30;
+ const k=Math.min(2.2,.92*Math.min(aw/Math.max(80,box.x1-box.x0+60),ah/Math.max(80,box.y1-box.y0+60)));
+ const T=d3.zoomIdentity.translate(l+aw/2-k*(box.x0+box.x1)/2,t+ah/2-k*(box.y0+box.y1)/2).scale(k);
+ if(animate&&!MOTION.reduced)svg.transition().duration(dur).ease(d3.easeCubicInOut).call(zoom.transform,T);else svg.call(zoom.transform,T);
+}
+function fitGlobal(animate){
+ const[W,H]=size(),{l,t}=insets();lastInset=l+','+Math.round(t/20);const sc=Math.min((W-l)/W,(H-t)/H);
+ const T=d3.zoomIdentity.translate(l+(W-l-W*sc)/2,t+(H-t-H*sc)/2).scale(sc);
+ if(animate&&!MOTION.reduced)svg.transition().duration(650).ease(d3.easeCubicInOut).call(zoom.transform,T);else svg.call(zoom.transform,T);
+}
+let lastInset='0,0';
+function refit(){ // re-frame the map only when the card column appears, disappears or changes height on mobile
+ const i=insets(),key=i.l+','+Math.round(i.t/20);if(key===lastInset||!scene)return;
+ scene.kind==='detail'?fitTo(scene.box,true,700):fitGlobal(true);
 }
 function settle(B,edges,seed,c){
+ // each degree gets its own band, wide enough for the number of entities in it
+ const cnt=d3.rollup(B.q,v=>v.length,id=>B.dist.get(id)),RD=[0];
+ for(let d=1;d<=d3.max(cnt.keys());d++)RD[d]=RD[d-1]+Math.max(64,Math.sqrt(cnt.get(d)||0)*8.5);
  const ns=B.q.map(id=>{const s=seed(id);return{id,d:B.dist.get(id),x:s?s.x:c.x+(Math.random()-.5)*60,y:s?s.y:c.y+(Math.random()-.5)*60}});
  ns[0].fx=c.x;ns[0].fy=c.y;
  const sim=d3.forceSimulation(ns).stop()
-  .force('link',d3.forceLink(edges.map(r=>({source:r.a,target:r.b,t:r.t}))).id(n=>n.id).distance(l=>l.t==='subsidiary'?26:40).strength(.35))
-  .force('charge',d3.forceManyBody().strength(-48).distanceMax(260)).force('collide',d3.forceCollide(8))
-  .force('r',d3.forceRadial(n=>Math.min(n.d,3.6)*82,c.x,c.y).strength(.35));
+  .force('link',d3.forceLink(edges.map(r=>({source:r.a,target:r.b,t:r.t}))).id(n=>n.id).distance(l=>l.t==='subsidiary'?26:40).strength(.06))
+  .force('charge',d3.forceManyBody().strength(-34).distanceMax(200)).force('collide',d3.forceCollide(7.5))
+  .force('r',d3.forceRadial(n=>RD[n.d],c.x,c.y).strength(.95));
  for(let i=0;i<300;i++)sim.tick();
  const out=new Map();ns.forEach(n=>out.set(n.id,{x:n.x,y:n.y}));return out;
 }
 function drawDetail(W,H){
- const o=st.origin,B=bfs(o,st.deg,CAP),full=B.trunc?bfs(o,st.deg,1e9).q.length:B.q.length;
+ const o=st.origin,B0=bfs(o,st.deg,1e9),full=B0.q.length,B=full>CAP?trimDeg(B0,CAP):B0;
  const set=B.dist;let edges=[];
  for(const id of B.q)for(const r of adj[id])if(r.a===id&&set.has(r.b)&&st.rel.has(r.t)&&st.src.has(r.src))edges.push(r);
  const etrunc=edges.length>ECAP;
@@ -404,7 +451,12 @@ function drawDetail(W,H){
  const pById=prev?prev.byId:new Map(),po=pById.get(o),c=po&&!po.leaving?{x:po.fin.x,y:po.fin.y}:{x:0,y:0};
  const seed=id=>{const p=pById.get(id);if(p&&!p.leaving)return p.fin;const r=B.par.get(id);if(!r)return null;const pp=pById.get(r.a===id?r.b:r.a);return pp&&!pp.leaving?{x:pp.fin.x+(Math.random()-.5)*30,y:pp.fin.y+(Math.random()-.5)*30}:null};
  const fin=settle(B,edges,seed,c);
- const box={x0:d3.min(fin.values(),p=>p.x),x1:d3.max(fin.values(),p=>p.x),y0:d3.min(fin.values(),p=>p.y),y1:d3.max(fin.values(),p=>p.y)};
+ // degree rings: one band per degree of separation, sized from where that degree's entities settled
+ const maxDeg=d3.max(B.q,id=>set.get(id))||0,ringT=[];
+ {let pr=26;for(let d=1;d<=maxDeg;d++){const ds=B.q.filter(id=>set.get(id)===d).map(id=>{const f=fin.get(id);return Math.hypot(f.x-c.x,f.y-c.y)}).sort((a,b)=>a-b);
+  const R=Math.max(pr+34,(ds.length?d3.quantile(ds,.92):pr+60)+16);ringT.push({d,R});pr=R}}
+ const Rout=ringT.length?ringT[ringT.length-1].R+6:0;
+ const box={x0:Math.min(c.x-Rout,d3.min(fin.values(),p=>p.x)),x1:Math.max(c.x+Rout,d3.max(fin.values(),p=>p.x)),y0:Math.min(c.y-Rout,d3.min(fin.values(),p=>p.y)),y1:Math.max(c.y+Rout,d3.max(fin.values(),p=>p.y))};
  const R0=Math.max(box.x1-box.x0,box.y1-box.y0)*.95+120;
  const instant=MOTION.reduced;
  const byId=new Map(),nodes=[];
@@ -429,7 +481,40 @@ function drawDetail(W,H){
 
  // layers (created once per detail scene, reused on re-origin / filter changes)
  let L=prev&&prev.L;
- if(!L){L={eg:root.append('g'),hg:root.append('g'),ag:root.append('g'),ng:root.append('g')}}
+ if(!L){L={rg:root.append('g').attr('class','rings').attr('aria-hidden','true'),eg:root.append('g'),hg:root.append('g'),ag:root.append('g'),ng:root.append('g')}}
+ let defs=svg.select('defs.rgd');if(defs.empty())defs=svg.insert('defs',':first-child').attr('class','rgd');
+ const RG=prev&&prev.RG?prev.RG:{cx:c.x,cy:c.y,list:[],op:0};
+ RG.tx=c.x;RG.ty=c.y;RG.opT=1;RG.t0=T;
+ RG.list.forEach(r=>{r.opT=0});
+ ringT.forEach(({d,R})=>{let r=RG.list.find(x=>x.d===d);if(!r){r={d,r:prev?R:R*.55,op:0};RG.list.push(r)}r.R=R;r.opT=1});
+ RG.list.sort((a,b)=>a.d-b.d);
+ if(MOTION.reduced){RG.cx=c.x;RG.cy=c.y;RG.op=1;RG.list.forEach(r=>{r.r=r.R??r.r;r.op=r.opT})}
+ RG.dirty=true;
+ const ordn=d=>d+(['th','st','nd','rd'][d%10>3||(d>10&&d<14)?0:d%10]);
+ function updateRings(dt,t){
+  const e=MOTION.reduced?1:1-Math.exp(-dt/420),k=kNow();let mv=false;
+  const fadeIn=prev?1:cl((t-RG.t0-250)/900);
+  const step=(o,key,tk)=>{const dv=o[tk]-o[key];if(Math.abs(dv)>.05){o[key]+=dv*e;mv=true}else o[key]=o[tk]};
+  step(RG,'cx','tx');step(RG,'cy','ty');RG.list.forEach(r=>{step(r,'r','R');step(r,'op','opT')});
+  if(fadeIn<1)mv=true;
+  RG.list=RG.list.filter(r=>r.opT>0||r.op>.01);
+  if(!mv&&!RG.dirty&&RG.k===k)return false;
+  RG.dirty=false;RG.k=k;
+  const live=RG.list,outer=live.length?live[live.length-1].r:0;
+  // gradients: transparent inside, a faint tint gathering at each ring's edge
+  const grads=live.map((r,i)=>{const inner=i?live[i-1].r:26,f=cl(inner/Math.max(r.r,1),0,.97);
+   return{id:'rg'+r.d,stops:[[0,0],[f,0],[f+(1-f)*.62,.028],[.972,.095],[1,.16]]}});
+  grads.push({id:'rgh',stops:[[0,0],[1/1.45,.07],[1/1.45+.1,.028],[1,0]]});
+  defs.selectAll('radialGradient').data(grads,g=>g.id).join(en=>en.append('radialGradient').attr('id',g=>g.id))
+   .each(function(g){d3.select(this).selectAll('stop').data(g.stops).join('stop').attr('offset',x=>x[0]).attr('stop-color','#9cc3e6').attr('stop-opacity',x=>x[1])});
+  const circ=[{id:'rgh',r:outer*1.45,op:live.length?live[live.length-1].op:0}].concat(live.slice().reverse().map(r=>({id:'rg'+r.d,r:r.r,op:r.op})));
+  L.rg.attr('opacity',fadeIn);
+  L.rg.selectAll('circle').data(circ,x=>x.id).join('circle').attr('cx',RG.cx).attr('cy',RG.cy).attr('r',x=>Math.max(0,x.r)).attr('fill',x=>`url(#${x.id})`).attr('opacity',x=>x.op);
+  const fs=11/k;
+  L.rg.selectAll('text').data(live,r=>r.d).join('text').attr('class','ring-lab').attr('text-anchor','middle')
+   .attr('x',RG.cx).attr('y',r=>RG.cy-r.r+fs*1.45).attr('font-size',fs).attr('opacity',r=>r.op*.8).text(r=>ordn(r.d)+' degree');
+  return mv;
+ }
  const ep=L.eg.selectAll('path').data(allLinks,l=>l.r.i).join('path').attr('class','e').attr('stroke',l=>`var(--${l.r.t})`).attr('stroke-dasharray',l=>SRC[l.r.src]);
  const hp=L.hg.selectAll('path').data(links,l=>l.r.i).join('path').attr('class','hit')
   .on('mouseenter',(ev,l)=>hl({link:l})).on('mouseleave',()=>hl(st.sel)).on('click',(ev,l)=>{ev.stopPropagation();st.sel={link:l};hl(st.sel);panelsRel(l)});
@@ -519,11 +604,12 @@ function drawDetail(W,H){
  }
  st._hl=hl;
  const pathD=(l,a,b)=>[(a.rx+b.rx)/2,(a.ry+b.ry)/2]; // straight lines: control point on the midpoint
- scene={kind:'detail',W,H,box,nodes,links,lmap,byId,L,dirty:true,
+ scene={kind:'detail',W,H,box,nodes,links,lmap,byId,L,RG,dirty:true,
   frame(t,dt){
    frames++;
    const k=kNow();
-   const active=!settled||leaving.some(n=>t-n.leaving<1400)||goneLinks.some(l=>t-l.leaving<500);
+   const ringsMoving=updateRings(dt,t);
+   const active=ringsMoving||!settled||leaving.some(n=>t-n.leaving<1400)||goneLinks.some(l=>t-l.leaving<500);
    const drifting=!MOTION.reduced&&still<1;if(!active&&!this.dirty&&!drifting)return; // map is held still: nothing to redraw
    this.dirty=false;
    if(!settled){acc+=MOTION.speed;while(acc>=1){for(const n of nodes){n.px=n.x;n.py=n.y}sim.tick();acc-=1}
@@ -551,9 +637,25 @@ function drawDetail(W,H){
  if(settled)placeLabels();
  scene.placeLabels=placeLabels;
  const hidden=st.rel.size<REL.length||st.ent.size<6||st.src.size<4;
- $('note').innerHTML=B.trunc||etrunc?`showing the closest <b>${nf.format(nodes.length)}</b> of <b>${nf.format(full)}</b> entities within ${st.deg} degrees${etrunc?` and ${nf.format(edges.length)} relationships`:''}. lower the degree or hide types to see the rest.`
+ $('note').innerHTML=B.trunc||etrunc?`showing <b>${nf.format(nodes.length)}</b> of <b>${nf.format(full)}</b> entities within ${st.deg} degrees, the best connected at each degree${etrunc?` and ${nf.format(edges.length)} relationships`:''}. lower the degree or hide types to see the rest.`
   :`${nodes.length<2?'no connected entities match the current filters. ':''}hover or select an entity to hold the map still; double-click an entity to make it the origin.${hidden?' some types are hidden.':''}`;
  $('counts').innerHTML=`<span title="entities">${icon('company','#9fb2cb',12)}${icon('individual','#9fb2cb',12)} ${nf.format(nodes.length)}</span><span title="relationships">${lines()} ${nf.format(edges.length)}</span>`;
+}
+
+/* ---------- colour key ---------- */
+function buildKey(){
+ const ln=(c,dash)=>`<svg width="22" height="8" aria-hidden="true"><line x1="0" y1="4" x2="22" y2="4" stroke="${c}" stroke-width="1.6" stroke-dasharray="${dash}"/></svg>`;
+ $('key').innerHTML=`<button class="x" id="keyX" aria-label="close colour key">×</button>
+ <h4>relationship</h4><ul>${REL.map(k=>`<li>${ln(`var(--${k})`,'')}${k}</li>`).join('')}</ul>
+ <h4>source</h4><ul>${Object.keys(SRC).map(k=>`<li>${ln('#c9d6e8',SRC[k])}${k}</li>`).join('')}</ul>
+ <h4>entities</h4><ul>${[...ENT,...GRP].map(k=>`<li>${icon(k,'#fff',14)}${NAMES[k]}</li>`).join('')}</ul>
+ <h4>rings</h4><p style="margin:0;color:#dbe4f0">each ring is one degree of separation from the entity at the centre.</p>`;
+ $('keyX').onclick=()=>toggleKey(false);
+}
+function toggleKey(force){
+ const k=$('key'),open=force??k.hidden;k.hidden=!open;
+ const b=$('keyBtn');b.setAttribute('aria-expanded',open);b.setAttribute('aria-pressed',open);b.title=b.ariaLabel=open?'hide colour key':'show colour key';
+ try{localStorage.setItem('dr-key',open?'1':'0')}catch(e){}
 }
 
 /* ---------- panels ---------- */
@@ -565,19 +667,19 @@ function card(e,d){
  <dl>${facts(e).filter(f=>f[0]!=='associated to').concat([['associations',facts(e).find(f=>f[0]==='associated to')?.[1]]]).filter(f=>f[1]).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${v}</dd>`).join('')}</dl></div></div>`;
 }
 function chip(t,l,det,short){const long=t==='litigation'&&det&&!short;return`<span class="chip" style="--c:var(--${t})"><span>${esc(l)}</span>${det?`<span class="${long?'det':''}">${esc(det)}</span>`:''}</span>`}
-function bindPanels(){ $('panels').querySelectorAll('[data-origin]').forEach(b=>b.onclick=()=>go(+b.dataset.origin)) }
-function panelsCong(e){$('panels').innerHTML=card(e)+`<p style="pointer-events:auto;margin:10px 0 0"><button class="box" style="cursor:pointer;padding:8px 14px;border-color:var(--accent)" data-origin="${e.id}">open this network</button></p>`;bindPanels()}
+function bindPanels(){ $('panels').querySelectorAll('[data-origin]').forEach(b=>b.onclick=()=>go(+b.dataset.origin));$('panels').scrollTop=0;requestAnimationFrame(refit) }
+function panelsCong(e){$('panels').innerHTML=card(e)+`<p style="margin:8px 0 0;flex:none"><button class="box" style="cursor:pointer;padding:8px 14px;border-color:var(--accent)" data-origin="${e.id}">open this network</button></p>`;bindPanels()}
 function panelsNet(d){
  const a=E.find(e=>e.t==='conglomerate'&&e.net===d.a),b=E.find(e=>e.t==='conglomerate'&&e.net===d.b);
  const by=Object.entries(d.by).sort((x,y)=>y[1]-x[1]);
- $('panels').innerHTML=card(a)+`<div class="link" style="--c:#fff"><span class="box" style="position:relative;left:-20px;margin-right:-20px">${nf.format(d.n)}</span><span class="chips">${by.map(([t,n])=>chip(t,t,nf.format(n),1)).join('')}</span></div>`+card(b);bindPanels();
+ $('panels').innerHTML=card(a)+`<div class="link" style="--c:#fff"><span class="box" style="position:relative;left:-18px;margin-right:-24px">${nf.format(d.n)}</span><span class="chips">${by.map(([t,n])=>chip(t,t,nf.format(n),1)).join('')}</span></div>`+card(b);bindPanels();
 }
 function panelsEnt(n){$('panels').innerHTML=card(n.e,n.d);bindPanels()}
 function panelsRel(l){
  const r=l.r,a=E[r.a],b=E[r.b],da=cur.B.dist.get(r.a),db=cur.B.dist.get(r.b);
- $('panels').innerHTML=card(a,da)+`<div class="link" style="--c:var(--${r.t})">${chip(r.t,r.l,r.det)}<span class="lbl" style="margin-left:auto">${esc(r.t)} · ${esc(r.src)} source</span></div>`+card(b,db);bindPanels();
+ $('panels').innerHTML=card(a,da)+`<div class="link" style="--c:var(--${r.t})">${chip(r.t,r.l,r.det)}<span class="lbl" style="margin-left:14px;font-size:12px">${esc(r.t)} · ${esc(r.src)} source</span></div>`+card(b,db);bindPanels();
 }
-function clearSel(){st.sel=null;$('panels').innerHTML='';st._hl&&st._hl(null)}
+function clearSel(){st.sel=null;$('panels').innerHTML='';st._hl&&st._hl(null);refit()}
 
 /* ---------- table alternative ---------- */
 function renderTable(){

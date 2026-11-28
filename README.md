@@ -35,6 +35,9 @@ cd scripts && python3 gen.py && mv data.json ..
 - **Focus:** hovering, tapping or selecting an entity locks it in place and stills the whole map until focus is released.
 - **Trace to focus:** with something selected, hovering another entity highlights the shortest visible route back to the selection and says how many relationships apart they are; selecting it moves the focus there. On touch screens the first tap previews the route and a second tap selects.
 - **Conglomerate size:** hovering a conglomerate shows how many entities sit under it: its own network plus everything it owns through subsidiaries and shareholdings, including other conglomerates it holds stakes in and their holdings.
+- **Cards beside the map:** selecting an entity, relationship or network stacks compact cards in a column on the left; the map re-frames into the remaining space (on phones the cards sit above the map).
+- **Colour key:** the round key button opens a panel explaining relationship colours, source line styles, entity shapes and rings; it remembers whether you left it open.
+- **Degree rings:** in a network, each degree of separation sits in its own band, drawn as a faint ring whose tint gathers at its edge. When a network is too large to draw, the 300-entity limit is shared across degrees so every ring stays represented.
 - **Labels:** the origin plus up to six best-connected neighbours (three on mobile) are always labelled, skipped when they would overlap.
 - **Lines:** straight, coloured by relationship type, dashed by source.
 - Reduced-motion preference shows the final layout immediately, with no drift.
