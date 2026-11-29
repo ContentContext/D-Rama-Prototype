@@ -77,24 +77,24 @@ button,input{font:inherit;color:inherit}
 .tag rect{fill:var(--map);stroke:#fff}
 .ov{pointer-events:none}.lab rect{fill:#283246;fill-opacity:.88}.lab text{fill:#dbe4f0;font-size:12px}.lab.o text{fill:#fff;font-size:13px;font-weight:500}.lab.o rect{stroke:#6f89aa;stroke-width:1}.lab.hid{display:none}.dim .lab{opacity:.35!important}
 .tag text{fill:#fff}
-.panels{position:absolute;left:16px;top:16px;bottom:52px;width:296px;z-index:6;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;display:flex;flex-direction:column}
+.panels{position:absolute;left:16px;top:16px;bottom:52px;width:min(248px,44%);z-index:6;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;display:flex;flex-direction:column}
 .panels:empty{display:none}.panels{pointer-events:none}.panels>*{pointer-events:auto}
-.card{display:grid;grid-template-columns:52px 1fr;background:var(--strip);box-shadow:0 4px 12px #0004;flex:none}
+.card{display:grid;grid-template-columns:44px 1fr;background:var(--strip);box-shadow:0 4px 12px #0004;flex:none}
 .card .ic{background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px;padding:6px 0 8px}
 .card .ic button{background:none;border:0;width:44px;height:40px;cursor:pointer;display:grid;place-items:center}
 .card .ic button:disabled{cursor:default;opacity:.35}
 .card .ord{color:var(--muted);font-size:12px}
 .card .bd{padding:10px 12px 11px}
-.card h3{margin:0;font-size:15px;line-height:1.3;font-weight:400;display:flex;gap:8px;align-items:baseline}
+.card h3{margin:0;font-size:14px;line-height:1.28;font-weight:400;display:flex;flex-wrap:wrap;gap:2px 6px;align-items:baseline;overflow-wrap:anywhere;text-wrap:balance}
 .card h3 .x{color:var(--muted)}
 .card .nat{color:var(--muted);font-size:12px;min-height:2px;margin-bottom:6px}
-.card dl{display:grid;grid-template-columns:76px 1fr;gap:2px 8px;margin:0;font-size:13px}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;margin:0;font-size:12.5px;line-height:1.35}
 .card dt{color:var(--muted)}
-.card dd{margin:0;display:flex;gap:6px;align-items:center}
+.card dd{margin:0;display:flex;gap:5px;align-items:flex-start;overflow-wrap:anywhere}.card dd svg{flex:none;margin-top:2px}
 .flag{margin-left:auto;align-self:start;fill:var(--accent)}
-.link{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 0 8px 26px;position:relative;min-height:48px;flex:none}
-.link::before{content:"";position:absolute;left:26px;top:0;bottom:0;width:1px;background:var(--c)}
-.chip{display:inline-flex;font-size:13px;border:1px solid var(--c);margin-left:14px;flex-wrap:wrap;max-width:250px}
+.link{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 0 8px 22px;position:relative;min-height:48px;flex:none}
+.link::before{content:"";position:absolute;left:22px;top:0;bottom:0;width:1px;background:var(--c)}
+.chip{display:inline-flex;font-size:12.5px;border:1px solid var(--c);margin-left:14px;flex-wrap:wrap;max-width:calc(100% - 20px);overflow-wrap:anywhere}
 .chip span{padding:1px 7px}
 .chip span:first-child{background:var(--c);color:#13171f}
 .chip .det{flex-basis:100%;border-top:1px solid var(--c);font-size:13px;color:#e6ebf2}
@@ -133,7 +133,6 @@ button,input{font:inherit;color:inherit}
  .search{grid-row:1}.strip{grid-row:2}.main{grid-row:3;min-height:70vh}.side{grid-row:4}
  .sugg{top:72px}
  .strip{flex-wrap:wrap}.strip .cell{padding:10px 16px;white-space:normal;border-right:0}.strip .nm{flex-basis:calc(100% - 80px)!important}.strip .ct{grid-template-columns:repeat(2,auto)}
- .panels{left:8px;right:64px;top:8px;bottom:auto;width:auto;max-height:46%}
  .strip .ico{padding:10px 12px!important}.strip .nm{flex-basis:calc(100% - 60px)!important}
  .key{right:64px;top:12px}
  .rkey{right:12px;bottom:34px;min-width:0}.rkey h4{display:none}
@@ -141,6 +140,7 @@ button,input{font:inherit;color:inherit}
  .tools{right:12px;top:12px}.counts{right:12px;bottom:10px}.note{left:12px;bottom:40px;right:12px}
  .tbl{padding:16px 12px 60px}
 }
+@media(max-width:600px){.panels{left:8px;right:64px;top:8px;bottom:auto;width:auto;max-height:46%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -403,7 +403,7 @@ function bfs(o,maxD,cap){
 function insets(){ // space taken by the card column: left on desktop, top on narrow screens
  const p=$('panels');if(!p.children.length||st.table)return{l:0,t:0};
  const m=$('main').getBoundingClientRect(),r=p.getBoundingClientRect();
- return innerWidth<=860?{l:0,t:Math.max(0,r.bottom-m.top+6)}:{l:Math.max(0,r.right-m.left+8),t:0};
+ return innerWidth<=600?{l:0,t:Math.max(0,r.bottom-m.top+6)}:{l:Math.max(0,r.right-m.left+8),t:0};
 }
 // when a network is too big to draw, share the space between degrees so every ring stays represented,
 // keeping in each degree the entities most connected to what is already shown
@@ -696,7 +696,7 @@ function toggleKey(force){
 function card(e,d){
  const canOrigin=['individual','family','company','conglomerate'].includes(e.t)&&e.id!==st.origin;
  const status=e.s==='deceased'?' <span class="x">(deceased)</span>':'';
- return`<div class="card"><div class="ic"><button ${canOrigin?'':'disabled'} data-origin="${e.id}" title="make origin" aria-label="make ${esc(e.name)} the origin of the map"><svg width="18" height="18" viewBox="-8 -8 16 16" fill="none" stroke="#9fb2cb" stroke-width="1.2"><use href="#s-target"/></svg></button>${icon(e.t,'#fff',34)}<span class="ord">${d!=null?ord(d):''}</span></div>
+ return`<div class="card"><div class="ic"><button ${canOrigin?'':'disabled'} data-origin="${e.id}" title="make origin" aria-label="make ${esc(e.name)} the origin of the map"><svg width="18" height="18" viewBox="-8 -8 16 16" fill="none" stroke="#9fb2cb" stroke-width="1.2"><use href="#s-target"/></svg></button>${icon(e.t,'#fff',26)}<span class="ord">${d!=null?ord(d):''}</span></div>
  <div class="bd"><h3>${esc(e.name)}${status}${e.flag?`<svg class="flag" width="14" height="14" viewBox="-6 -7 12 14" aria-label="blacklisted"><use href="#s-flag" fill="none" stroke="#ff8c00" stroke-width="1.3"/></svg>`:''}</h3><div class="nat">${esc(e.nat)}</div>
  <dl>${facts(e).filter(f=>f[0]!=='associated to').concat([['associations',facts(e).find(f=>f[0]==='associated to')?.[1]]]).filter(f=>f[1]).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${v}</dd>`).join('')}</dl></div></div>`;
 }
