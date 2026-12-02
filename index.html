@@ -100,6 +100,9 @@ button,input{font:inherit;color:inherit}
 .chip .det{flex-basis:100%;border-top:1px solid var(--c);font-size:13px;color:#e6ebf2}
 .chips{display:flex;flex-wrap:wrap;gap:5px;margin-left:14px}
 .chips .chip{margin:0}
+.tally{display:grid;grid-template-columns:auto auto;gap:4px 0;margin-left:14px;width:max-content;font-size:12.5px;line-height:1.5}
+.tally b{background:var(--c);color:#13171f;padding:1px 8px;text-align:right;font-weight:500;font-variant-numeric:tabular-nums;border:1px solid var(--c)}
+.tally span{border:1px solid var(--c);border-left:0;padding:1px 9px}
 .box{display:inline-block;border:1px solid #fff;padding:0 6px;background:var(--map);font-variant-numeric:tabular-nums}
 .tools{position:absolute;right:28px;top:28px;display:flex;flex-direction:column;gap:12px;z-index:9}
 .tools button{width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#27303e;box-shadow:0 4px 12px #0006;cursor:pointer;display:grid;place-items:center}
@@ -706,7 +709,7 @@ function panelsCong(e){$('panels').innerHTML=card(e)+`<p style="margin:8px 0 0;f
 function panelsNet(d){
  const a=E.find(e=>e.t==='conglomerate'&&e.net===d.a),b=E.find(e=>e.t==='conglomerate'&&e.net===d.b);
  const by=Object.entries(d.by).sort((x,y)=>y[1]-x[1]);
- $('panels').innerHTML=card(a)+`<div class="link" style="--c:#fff"><span class="box" style="position:relative;left:-18px;margin-right:-24px">${nf.format(d.n)}</span><span class="chips">${by.map(([t,n])=>chip(t,t,nf.format(n),1)).join('')}</span></div>`+card(b);bindPanels();
+ $('panels').innerHTML=card(a)+`<div class="link" style="--c:#fff"><span class="box" style="position:relative;left:-18px;margin-right:-24px">${nf.format(d.n)}</span><span class="tally" role="list" aria-label="relationships by type, largest first">${by.map(([t,n])=>`<b role="listitem" style="--c:var(--${t})">${nf.format(n)}</b><span style="--c:var(--${t})">${esc(t)}</span>`).join('')}</span></div>`+card(b);bindPanels();
 }
 function panelsEnt(n){$('panels').innerHTML=card(n.e,n.d);bindPanels()}
 function panelsRel(l){
