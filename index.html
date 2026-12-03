@@ -122,6 +122,41 @@ button,input{font:inherit;color:inherit}
 .counts span{display:flex;gap:7px;align-items:center}
 .note{position:absolute;left:44px;bottom:22px;right:220px;color:var(--muted);font-size:13px;z-index:6}
 .note b{color:#fff;font-weight:500}
+.thead{background:var(--strip);box-shadow:0 4px 12px #0004;padding:10px 12px;margin-bottom:8px;flex:none;font-size:12.5px;color:#dbe4f0}
+.thead b{color:#ff8c00;font-weight:600}
+.tacts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.tbtn{background:none;border:1px solid #6f89aa;color:#fff;border-radius:18px;padding:0 12px;min-height:32px;cursor:pointer;font-size:12.5px}
+.tbtn.go{background:#ff8c00;border-color:#ff8c00;color:#13171f;font-weight:600}
+.tbtn:hover{border-color:#fff}.tbtn:disabled{opacity:.55;cursor:default;border-style:dashed}
+.tpath{gap:4px 6px}.tpath .chip{margin-left:14px}
+.tv{flex-basis:100%;margin-left:14px;color:var(--muted);font-size:11.5px}
+.card .ic button[data-pin]{height:32px}
+.inv{position:absolute;inset:0;overflow:auto;z-index:8;background:var(--map);padding:22px 88px 40px 28px}
+.inv h2{font-size:24px;font-weight:300;margin:14px 0 6px}
+.inv h3{font-size:15px;font-weight:500;margin:0 0 10px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.inv h4{font-size:14px;font-weight:500;margin:0 0 4px;display:flex;gap:8px;align-items:baseline;justify-content:space-between}
+.inv p{margin:0}
+.imuted{color:var(--muted);font-size:12.5px;font-weight:400}
+.ipins{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.ipin{display:inline-flex;gap:6px;align-items:center;border:1px solid #ff8c00;padding:2px 8px;font-size:12.5px}
+.igrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.8fr);gap:22px;margin-top:18px}
+@media(max-width:1180px){.igrid{grid-template-columns:minmax(0,1fr)}}
+.obs{background:var(--strip);padding:12px 14px;margin-bottom:10px;box-shadow:0 3px 10px #0003;font-size:13.5px}
+.obs p{color:#dbe4f0}
+.conf{font-size:11px;border:1px solid var(--k);color:var(--k);padding:0 6px;white-space:nowrap;border-radius:2px}
+.iacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chk{font-size:13px;color:#dbe4f0;margin-top:6px}.chk summary{cursor:pointer;color:var(--muted);min-height:32px;display:flex;align-items:center}
+.chk ul{margin:4px 0 6px;padding-left:18px}
+.qs{margin:0;padding-left:20px;font-size:13.5px}.qs li{margin-bottom:12px;color:#dbe4f0}
+.qmeta{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px;font-size:12px;color:#c9d6e8}
+.qa{font-size:11px;padding:0 6px;border-radius:2px;white-space:nowrap}
+.qa.now{background:#3ecf8e;color:#13171f}.qa.partly{background:#ffb547;color:#13171f}.qa.needs{border:1px solid #9fb2cb;color:#c9d6e8}
+.mv{list-style:none;padding:0;margin:0 0 10px;display:grid;gap:8px}
+.iai{background:var(--panel);border-left:3px solid #ff8c00;padding:12px 14px;margin-top:14px}
+.aibar{display:flex;gap:14px;align-items:flex-start;justify-content:space-between}
+.aisum{margin:10px 0 4px!important;font-size:14.5px;color:#fff;max-width:75ch}
+.aiobs,.aiq{margin:8px 0 0;padding-left:18px;font-size:13.5px;color:#dbe4f0}.aiobs li{margin-bottom:10px}
+@media(max-width:860px){.inv{padding:16px 64px 40px 12px}}
 .tbl{position:absolute;inset:0;overflow:auto;padding:28px 88px 60px 44px;z-index:7;background:var(--map)}
 .tbl table{border-collapse:collapse;width:100%;font-size:14px}
 .tbl th{text-align:left;color:var(--muted);font-weight:400;border-bottom:1px solid var(--line);padding:8px 10px;position:sticky;top:-28px;background:var(--map)}
@@ -180,6 +215,7 @@ button,input{font:inherit;color:inherit}
   <div class="rkey" id="rkey" hidden role="group" aria-label="degree rings"></div>
   <div class="key" id="key" hidden role="region" aria-label="colour key"></div>
   <div class="tbl" id="tbl" hidden></div>
+  <section class="inv" id="inv" hidden aria-label="investigate"><button id="invBack" class="tbtn">← back to the map</button><div id="invBody"></div></section>
   <div class="empty" id="empty" hidden></div>
   <p class="note" id="note"></p>
   <div class="counts" id="counts"></div>
@@ -199,7 +235,7 @@ const nf=new Intl.NumberFormat('en-GB');
 const ord=n=>n+(['th','st','nd','rd'][(n%100>10&&n%100<14)?0:n%10]||'th');
 const $=id=>document.getElementById(id);
 const icon=(t,fill='#fff',sz=16,stroke)=>`<svg width="${sz}" height="${sz}" viewBox="-8 -8 16 16" aria-hidden="true"><use href="#s-${t}" fill="${stroke?'none':fill}" ${stroke?`stroke="${stroke}" stroke-width="1.1"`:''}/></svg>`;
-const st={view:'global',origin:null,deg:2,ent:new Set([...ENT,...GRP]),rel:new Set(REL),src:new Set(Object.keys(SRC)),sel:null,table:false};
+const st={pins:[],view:'global',origin:null,deg:2,ent:new Set([...ENT,...GRP]),rel:new Set(REL),src:new Set(Object.keys(SRC)),sel:null,table:false};
 let netCount={},D,E,Rr,adj,netLinks,svg,root,ov,zoom,cur={nodes:[],edges:[]};
 
 fetch('data.json').then(r=>r.json()).then(init).catch(err=>{$('empty').hidden=false;$('empty').textContent='the dataset could not be loaded ('+err.message+').'});
@@ -230,10 +266,11 @@ function init(d){
  bindSearch();
  $('home').onclick=()=>go('global');
  buildKey();
+ $('invBack').onclick=closeInvestigate;
  try{if(localStorage.getItem('dr-key')==='1')toggleKey(true)}catch(e){}
  $('keyBtn').onclick=()=>toggleKey();
  $('tableBtn').onclick=()=>{st.table=!st.table;const b=$('tableBtn');b.setAttribute('aria-pressed',st.table);b.title=b.ariaLabel=st.table?'back to map view':'view as table';b.innerHTML=st.table?MAPI:TBLI;renderTable()};
- addEventListener('keydown',e=>{if(e.key==='Escape')clearSel()});
+ addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('inv').hidden)closeInvestigate();else clearSel()}});
  addEventListener('hashchange',route);route();
 }
 function route(){const h=location.hash.slice(1);const m=/^e-(\d+)$/.exec(h);if(m&&E[+m[1]]){st.view='detail';st.origin=+m[1]}else{st.view='global';st.origin=null}st.sel=null;draw()}
@@ -256,7 +293,8 @@ function sidebar(){
  <div class="sec"><h2>groups</h2><div class="leg">${GRP.map(k=>legBtn('ent',k,icon(k,0,16,'#33445c'),NAMES[k])).join('')}</div></div>
  <div class="sec"><h2>relationship</h2><div class="leg">${REL.map(k=>legBtn('rel',k,line(`var(--${k})`,''),k)).join('')}</div></div>
  <div class="sec"><h2>source</h2><div class="leg">${Object.keys(SRC).map(k=>legBtn('src',k,line('#33445c',SRC[k],1.2),k)).join('')}</div></div>
- <p style="font-size:13px;color:var(--side-muted)">select an item to show or hide it.</p>`;
+ <p style="font-size:13px;color:var(--side-muted)">select an item to show or hide it.</p>
+ <div class="sec"><h2>threads</h2><p style="font-size:13px;margin:0">shift-click entities (or use the + on a card) to pin them into a thread, then investigate how they connect.</p></div>`;
  s.innerHTML=(st.view==='global'?intro:filt)+`<p class="foot">Prototype. Every entity and relationship here is fictional, generated with seed ${D.meta.seed} on ${new Date(D.meta.generated).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}. Design after the Datarama mapping tool assets pack (2016).</p>`;
  s.querySelectorAll('.leg button').forEach(b=>b.onclick=()=>{const set=st[b.dataset.k],v=b.dataset.v;set.has(v)?set.delete(v):set.add(v);b.setAttribute('aria-pressed',set.has(v));st.sel=null;render();renderTable()});
  const dg=$('deg');if(dg)dg.oninput=()=>{st.deg=+dg.value;$('dego').textContent=st.deg;st.sel=null;render();renderTable()};
@@ -535,13 +573,14 @@ function drawDetail(W,H){
  const nen=nsel.enter().append('g').attr('class','node').attr('tabindex',0).attr('role','button');
  nen.append('circle').attr('class','oring').attr('r',13).attr('fill','#283246').attr('stroke','#6f89aa').attr('stroke-width',1.5);
  nen.append('circle').attr('r',9).attr('fill','transparent');
+ nen.append('circle').attr('class','pring').attr('r',11.5).attr('fill','none').attr('stroke','#ff8c00').attr('stroke-width',1.8).attr('display','none');
  nen.append('use').attr('class','ic');
  nen.append('use').attr('class','fl').attr('href','#s-flag').attr('fill','none').attr('stroke','#ff8c00').attr('transform','translate(9,-8) scale(.7)');
  const nd=nen.merge(nsel);
  nd.attr('aria-label',n=>`${n.e.name}, ${NAMES[n.e.t]}, ${ord(n.d)} degree`)
   .on('mouseenter focus',(ev,n)=>{if(!n.leaving)hl({node:n})}).on('mouseleave blur',()=>hl(st.sel))
-  .on('click',(ev,n)=>{if(n.leaving)return;ev.stopPropagation();if(ev.pointerType==='touch'&&st.sel&&st.sel.node!==n&&st.preview!==n){st.preview=n;hl({node:n});return}st.preview=null;st.sel={node:n};hl(st.sel);panelsEnt(n)})
-  .on('dblclick',(ev,n)=>{if(!n.leaving)go(n.id)}).on('keydown',(ev,n)=>{if(ev.key==='Enter'){st.sel={node:n};hl(st.sel);panelsEnt(n)}});
+  .on('click',(ev,n)=>{if(n.leaving)return;ev.stopPropagation();if(ev.shiftKey||ev.metaKey){togglePin(n.id);return}if(st.pins.length&&ev.pointerType!=='touch'){st.sel={node:n};hl(st.sel);panelsEnt(n,true);return}if(ev.pointerType==='touch'&&st.sel&&st.sel.node!==n&&st.preview!==n){st.preview=n;hl({node:n});return}st.preview=null;st.sel={node:n};hl(st.sel);panelsEnt(n)})
+  .on('dblclick',(ev,n)=>{if(!n.leaving)go(n.id)}).on('keydown',(ev,n)=>{if(ev.key==='Enter'){st.sel={node:n};hl(st.sel);panelsEnt(n)}if(ev.key==='p'||ev.key==='P'){togglePin(n.id)}});
  nd.select('.oring').attr('display',n=>n.id===o?null:'none');
  nd.select('.ic').attr('href',n=>'#s-'+n.e.t).attr('fill','#fff');
  nd.select('.fl').attr('display',n=>n.e.flag?null:'none');
@@ -588,17 +627,19 @@ function drawDetail(W,H){
   list.forEach(n=>{n.locked=true;n.fx=n.x;n.fy=n.y;n.vx=n.vy=0})}
  function hl(s){
   ep.classed('on',false);nd.classed('on',false);L.ag.selectAll('*').remove();tags=[];hot=new Set();
+  if(!s&&st.pins.length){showThread();return}
   if(!s){svg.node().classList.remove('dim');st.focus=null;lockOn([]);ov.selectAll('.tag').remove();setTrace(null);scene.dirty=true;return}
   svg.node().classList.add('dim');st.focus=s;
   let Ls=[],N=new Set();
-  const anchor=st.sel&&st.sel!==s?(st.sel.node?[st.sel.node]:st.sel.link?[st.sel.link.s,st.sel.link.t]:null):null;
+  const lastPin=st.pins.length?byId.get(st.pins.at(-1)):null,inThread=lastPin&&!(st.sel&&st.sel!==s);
+  const anchor=inThread?(s.node!==lastPin?[lastPin]:null):st.sel&&st.sel!==s?(st.sel.node?[st.sel.node]:st.sel.link?[st.sel.link.s,st.sel.link.t]:null):null;
   const trace=s.node&&anchor&&!anchor.includes(s.node)?route(anchor,s.node):null;
-  const aName=anchor?(st.sel.node?esc(st.sel.node.e.name):'the selected relationship'):'';
+  const aName=anchor?(inThread?esc(lastPin.e.name):st.sel.node?esc(st.sel.node.e.name):'the selected relationship'):'';
   if(trace){ // trace the hovered entity back to the thing in focus
-   Ls=trace.rels.concat(st.sel.link?[st.sel.link.r]:[]);trace.nodes.forEach(n=>N.add(n.id));anchor.forEach(a=>N.add(a.id));
+   Ls=trace.rels.concat(!inThread&&st.sel&&st.sel.link?[st.sel.link.r]:[]);trace.nodes.forEach(n=>N.add(n.id));anchor.forEach(a=>N.add(a.id));
    tags.push({n:s.node,dy:-16});anchor.forEach((a,i)=>tags.push({n:a,dy:i?30:-16}));
    lockOn([...new Set(trace.nodes.concat(anchor))]);
-   const k=trace.rels.length;setTrace(`<b>${esc(s.node.e.name)}</b> is ${k} ${k===1?'relationship':'relationships'} from <b>${aName}</b>. select it to move the focus.`);
+   const k=trace.rels.length;setTrace(`<b>${esc(s.node.e.name)}</b> is ${k} ${k===1?'relationship':'relationships'} from <b>${aName}</b>. ${inThread?'shift-click to add it to the thread.':'select it to move the focus.'}`);
   }else if(s.node){
    setTrace(anchor&&!anchor.includes(s.node)?`<b>${esc(s.node.e.name)}</b> has no visible route to <b>${aName}</b> in this view; showing its path to the origin.`:null);let v=s.node.id;N.add(v);while(B.par.has(v)){const r=B.par.get(v);Ls.push(r);v=r.a===v?r.b:r.a;N.add(v)}
    if(st.sel&&st.sel.node===s.node)adj[s.node.id].forEach(r=>{if(lmap.has(r.i)){Ls.push(r);N.add(r.a);N.add(r.b)}});
@@ -615,6 +656,43 @@ function drawDetail(W,H){
   const rels=[],ns=[to];let v=to.id;while(prev.get(v)){const l=prev.get(v);rels.push(l.r);v=l.s.id===v?l.t.id:l.s.id;ns.push(byId.get(v))}
   return{rels,nodes:ns};
  }
+ // threads: pinned entities joined by the shortest visible routes
+ function threadOf(){
+  const pins=st.pins.map(id=>byId.get(id)).filter(n=>n&&!n.leaving),inT=new Set(),rels=new Map(),paths=[],loose=[];
+  pins.forEach((p,i)=>{
+   if(!i){inT.add(p.id);return}
+   if(inT.has(p.id)){paths.push({to:p,from:p,rels:[],nodes:[p]});return}
+   const r=route([...inT].map(id=>byId.get(id)),p);
+   if(!r){loose.push(p);inT.add(p.id);return}
+   r.nodes.forEach(n=>inT.add(n.id));r.rels.forEach(x=>rels.set(x.i,x));
+   paths.push({to:p,from:r.nodes.at(-1),rels:r.rels.slice().reverse(),nodes:r.nodes.slice().reverse()});
+  });
+  const missing=st.pins.filter(id=>!byId.has(id)||byId.get(id).leaving);
+  return{pins,nodes:[...inT].map(id=>byId.get(id)),rels:[...rels.values()],paths,loose,missing};
+ }
+ function showThread(){
+  const t=threadOf();scene.thread=t;
+  ep.classed('on',false);nd.classed('on',false);L.ag.selectAll('*').remove();
+  nd.select('.pring').attr('display',n=>st.pins.includes(n.id)?null:'none');
+  if(!t.pins.length){hl(null);return}
+  svg.node().classList.add('dim');st.focus={thread:true};
+  const N=new Set(t.nodes.map(n=>n.id));hot=new Set(t.rels.map(r=>r.i));
+  ep.filter(l=>hot.has(l.r.i)).classed('on',true).raise();nd.filter(n=>N.has(n.id)).classed('on',true);
+  tags=t.pins.map((p,i)=>({n:p,dy:i%2?30:-16}));lockOn(t.nodes);
+  const k=t.rels.length;
+  setTrace(`thread of <b>${t.pins.length}</b> pinned ${t.pins.length===1?'entity':'entities'} joined by <b>${k}</b> ${k===1?'relationship':'relationships'}${t.loose.length?`; ${t.loose.length} with no visible route`:''}. shift-click to add or remove; hover traces to the last pin.`);
+  scene.dirty=true;
+ }
+ function showRels(ids){ // highlight cited relationships coming back from Investigate
+  const vis=ids.filter(i=>lmap.has(i));
+  ep.classed('on',false);nd.classed('on',false);L.ag.selectAll('*').remove();tags=[];
+  svg.node().classList.add('dim');st.focus={rels:true};
+  hot=new Set(vis);const N=new Set();vis.forEach(i=>{N.add(Rr[i].a);N.add(Rr[i].b)});
+  ep.filter(l=>hot.has(l.r.i)).classed('on',true).raise();nd.filter(n=>N.has(n.id)).classed('on',true);
+  lockOn([...N].map(id=>byId.get(id)).filter(Boolean));
+  setTrace(`showing <b>${vis.length}</b> cited ${vis.length===1?'relationship':'relationships'}${ids.length>vis.length?` (${ids.length-vis.length} not on this map: raise the degree or show more types)`:''}. press escape to return to the thread.`);
+  scene.dirty=true;
+ }
  st._hl=hl;
  const pathD=(l,a,b)=>[(a.rx+b.rx)/2,(a.ry+b.ry)/2]; // straight lines: control point on the midpoint
  // highlight one degree's band from the ring legend; the map holds still meanwhile
@@ -626,7 +704,7 @@ function drawDetail(W,H){
   if(d>0)ep.filter(l=>!l.leaving&&Math.max(l.s.d,l.t.d)===d&&Math.min(l.s.d,l.t.d)>=d-1).classed('on',true);
   RG.list.forEach(r=>{r.opT=1});RG.hi=d;RG.dirty=true;scene.dirty=true;
  };
- scene={kind:'detail',W,H,box,nodes,links,lmap,byId,L,RG,hiDeg,dirty:true,
+ scene={kind:'detail',W,H,box,nodes,links,lmap,byId,L,RG,hiDeg,threadOf,showThread,showRels,dirty:true,
   frame(t,dt){
    frames++;
    const k=kNow();
@@ -657,12 +735,236 @@ function drawDetail(W,H){
   }};
  if(prev)fitTo(box,true);else fitTo(box,false);
  if(settled)placeLabels();
+ if(st.pins.length){scene.showThread();panelsThread()}
  ringKey(B,B0);
  scene.placeLabels=placeLabels;
  const hidden=st.rel.size<REL.length||st.ent.size<6||st.src.size<4;
  $('note').innerHTML=B.trunc||etrunc?`showing <b>${nf.format(nodes.length)}</b> of <b>${nf.format(full)}</b> entities within ${st.deg} degrees, the best connected at each degree${etrunc?` and ${nf.format(edges.length)} relationships`:''}. lower the degree or hide types to see the rest.`
   :`${nodes.length<2?'no connected entities match the current filters. ':''}hover or select an entity to hold the map still; double-click an entity to make it the origin.${hidden?' some types are hidden.':''}`;
  $('counts').innerHTML=`<span title="entities">${icon('company','#9fb2cb',12)}${icon('individual','#9fb2cb',12)} ${nf.format(nodes.length)}</span><span title="relationships">${lines()} ${nf.format(edges.length)}</span>`;
+}
+
+/* ---------- investigate: computed signals, questions, moves and an optional reading by Claude ---------- */
+const SRC_ORDER=['official','media','unconfirmed','leaked'];
+const OWN=new Set(['shareholder','subsidiary']);
+const CONF={official:{t:'firm',c:'#3ecf8e',d:'rests on official records'},media:{t:'reported',c:'#9fb2cb',d:'weakest link is media reporting'},unconfirmed:{t:'check',c:'#ffb547',d:'depends on an unconfirmed link'},leaked:{t:'check',c:'#ff5c75',d:'depends on a leaked record'}};
+const weakest=ids=>ids.reduce((w,i)=>SRC_ORDER.indexOf(Rr[i].src)>SRC_ORDER.indexOf(w)?Rr[i].src:w,'official');
+const oth=(r,id)=>r.a===id?r.b:r.a;
+const nm=id=>E[id].name;
+const yearOf=r=>{const m=/(\d{4})/.exec(r.det||'');return m?+m[1]:null};
+
+function shortest(fromIds,test,maxD,maxN=4000){ // breadth-first over the whole dataset; returns {id,rels} of the first entity passing test
+ const prev=new Map(),q=[];fromIds.forEach(id=>{prev.set(id,null);q.push(id)});
+ const depth=new Map(fromIds.map(id=>[id,0]));
+ for(let i=0;i<q.length&&q.length<maxN;i++){const u=q[i];if(i>=fromIds.length&&test(u))return path(u);
+  if(depth.get(u)>=maxD)continue;
+  for(const r of adj[u]){const v=oth(r,u);if(!prev.has(v)){prev.set(v,r);depth.set(v,depth.get(u)+1);q.push(v)}}}
+ return null;
+ function path(u){const rels=[];let v=u;while(prev.get(v)){const r=prev.get(v);rels.push(r);v=oth(r,v)}return{id:u,from:v,rels:rels.reverse()}}
+}
+
+function computeSignals(t){
+ const pins=t.pins.map(p=>p.id),T=new Set(t.nodes.map(n=>n.id)),obs=[],checked=[];
+ const add=(kind,title,text,cites,move)=>{cites=[...new Set(cites)];obs.push({kind,title,text,cites,conf:weakest(cites),move})};
+ const orgs=[...T].filter(id=>['company','conglomerate','family'].includes(E[id].t));
+
+ // 1 ownership loops among the thread's companies
+ {let found=null;
+  for(const s0 of orgs){if(found)break;
+   const st0=[[s0,[]]];
+   while(st0.length&&!found){const[u,rs]=st0.pop();if(rs.length>=4)continue;
+    for(const r of adj[u])if(OWN.has(r.t)&&r.a===u){if(r.b===s0&&rs.length){found=rs.concat(r);break}if(!rs.some(x=>x.a===r.b))st0.push([r.b,rs.concat(r)])}}}
+  if(found)add('loop','Ownership loops back on itself',`${found.map(r=>`${nm(r.a)} holds ${r.det||'a stake in'} ${nm(r.b)}`).join('; ')}. Control runs in a circle, so the top owner is unclear.`,found.map(r=>r.i),{label:'show the loop on the map',rels:found.map(r=>r.i)});
+  else checked.push('no ownership loops among these entities');}
+
+ // 2 layering above each pinned company
+ for(const id of pins.filter(id=>['company','conglomerate'].includes(E[id].t))){
+  let best=[];const walk=(u,rs,seen)=>{if(rs.length>best.length)best=rs;if(rs.length>=7)return;
+   for(const r of adj[u])if(OWN.has(r.t)&&r.b===u&&!seen.has(r.a)){seen.add(r.a);walk(r.a,rs.concat(r),seen)}};
+  walk(id,[],new Set([id]));
+  if(best.length>=2){const top=best.at(-1).a,nom=best.filter(r=>/nominee/i.test(r.l)).length;
+   add('layers','Ownership is layered',`${nm(id)} sits ${best.length} ownership layers below ${nm(top)}${nom?`; ${nom} of them through a nominee shareholder`:''}.`,best.map(r=>r.i),{label:`pin ${nm(top)} to the thread`,pin:top})}
+  else checked.push(`${nm(id)}: ownership is direct (fewer than 2 layers recorded)`);
+ }
+
+ // 3 people shared between entities on the thread
+ {const holders=new Map();
+  for(const id of orgs)for(const r of adj[id])if((r.t==='professional'||r.t==='shareholder')&&E[oth(r,id)].t==='individual'){const p=oth(r,id);if(!holders.has(p))holders.set(p,new Map());holders.get(p).set(id,r)}
+  const shared=[...holders].filter(([,m])=>m.size>=2);
+  if(shared.length){const top=shared.sort((a,b)=>b[1].size-a[1].size).slice(0,4);
+   add('shared',`${shared.length} ${shared.length===1?'person holds roles':'people hold roles'} on more than one entity`,top.map(([p,m])=>`${nm(p)}: ${[...m].map(([c,r])=>`${r.l} at ${nm(c)}`).join(', ')}`).join('. ')+'.',top.flatMap(([,m])=>[...m.values()].map(r=>r.i)),{label:`pin ${nm(top[0][0])} to the thread`,pin:top[0][0]})}
+  else checked.push('no people hold roles on two or more entities in the thread');}
+
+ // 4 nearest political exposure from each pin
+ {const hit=[];
+  for(const id of pins){const isPol=u=>adj[u].some(r=>r.t==='political'&&E[oth(r,u)].t==='government');
+   if(isPol(id)){const r=adj[id].find(r=>r.t==='political'&&E[oth(r,id)].t==='government');hit.push({id,steps:0,rels:[r],person:id,pr:r});continue}
+   const p=shortest([id],isPol,3);if(p){const pr=adj[p.id].find(r=>r.t==='political'&&E[oth(r,p.id)].t==='government');hit.push({id,steps:p.rels.length,rels:p.rels.concat(pr),person:p.id,pr})}}
+  if(hit.length){const h=hit.sort((a,b)=>a.steps-b.steps)[0];
+   add('political','Political exposure nearby',`${h.steps?`${nm(h.id)} is ${h.steps} ${h.steps===1?'step':'steps'} from ${nm(h.person)}`:nm(h.id)}, ${h.pr.l} of ${nm(oth(h.pr,h.person))}${h.pr.det?` (${h.pr.det})`:''}.${hit.length>1?` ${hit.length} of the pinned entities are within 3 steps of a political role.`:''}`,h.rels.map(r=>r.i),h.person!==h.id?{label:`pin ${nm(h.person)} to the thread`,pin:h.person}:null)}
+  else checked.push('no political roles within 3 steps of the pinned entities');}
+
+ // 5 brokers: entities every joining route passes through
+ {const ps=t.paths.filter(p=>p.rels.length);
+  if(t.pins.length>=2&&ps.length){const cnt=new Map();ps.forEach(p=>p.nodes.slice(1,-1).forEach(n=>cnt.set(n.id,(cnt.get(n.id)||0)+1)));
+   const nodeSet=new Set(ps.flatMap(p=>p.nodes.map(n=>n.id)));
+   const br=[...nodeSet].filter(id=>!pins.includes(id)&&ps.every(p=>p.nodes.some(n=>n.id===id)));
+   if(br.length){const b=br[0];add('broker','One entity sits on every route',`Every visible route joining the pinned entities passes through ${nm(b)}. It is the natural point to verify the connection, and a single point of dependency.`,ps.flatMap(p=>p.rels).filter(r=>r.a===b||r.b===b).map(r=>r.i),{label:`pin ${nm(b)} to the thread`,pin:b})}
+   else checked.push('no single entity sits on every route between the pins')}}
+
+ // 6 litigation touching the thread
+ {const lit=new Map();for(const id of T)for(const r of adj[id])if(r.t==='litigation')lit.set(r.i,r);
+  const L=[...lit.values()];
+  if(L.length){const types=d3.rollups(L,v=>v.length,r=>(/·\s*([^,]+)/.exec(r.det||'')||[])[1]||'unspecified').sort((a,b)=>b[1]-a[1]);
+   const ys=L.map(yearOf).filter(Boolean);
+   add('litigation',`${L.length} ${L.length===1?'lawsuit involves':'lawsuits involve'} entities on the thread`,`${ys.length?`Filed ${Math.min(...ys)} to ${Math.max(...ys)}. `:''}Most common: ${types.slice(0,2).map(([k,v])=>`${k} (${v})`).join(', ')}. Outcomes are not recorded.`,L.map(r=>r.i),{label:'show the lawsuits on the map',rels:L.map(r=>r.i)})}
+  else checked.push('no lawsuits recorded for entities on the thread');}
+
+ // 7 dormant entities on the route
+ {const dz=t.nodes.filter(n=>n.e.s==='inactive'||n.e.s==='dissolved');
+  if(dz.length)add('dormant',`${dz.length} inactive or dissolved ${dz.length===1?'company is':'companies are'} on the route`,`${dz.map(n=>`${n.e.name} (${n.e.s})`).join(', ')} still link${dz.length===1?'s':''} the pinned entities.`,t.rels.filter(r=>dz.some(n=>n.id===r.a||n.id===r.b)).map(r=>r.i),{label:`make ${dz[0].e.name} the centre`,origin:dz[0].id});
+  else checked.push('every entity on the route is active');}
+
+ // 8 weak evidence on the joining routes
+ {const weak=t.rels.filter(r=>r.src==='unconfirmed'||r.src==='leaked');
+  if(weak.length)add('weak',`${weak.length} ${weak.length===1?'link':'links'} on the route ${weak.length===1?'is':'are'} not confirmed`,weak.map(r=>`${nm(r.a)}, ${r.l}, ${nm(r.b)} (${r.src})`).join('; ')+'. Conclusions that depend on these need checking first.',weak.map(r=>r.i),{label:'show official sources only',official:true});
+  else if(t.rels.length)checked.push('every link on the route comes from official records or media');}
+
+ // 9 family and network reach
+ {const nets=[...new Set(t.nodes.map(n=>n.e.net).filter(x=>x>=0))];
+  const fams=new Map();for(const id of orgs)for(const r of adj[id])if(r.t==='shareholder'&&E[r.a].t==='family'&&r.b===id){if(!fams.has(r.a))fams.set(r.a,new Map());fams.get(r.a).set(id,r)}
+  const wide=[...fams].filter(([,s])=>s.size>=2);
+  if(nets.length>=2||wide.length){const cn=nets.map(k=>E.find(e=>e.t==='conglomerate'&&e.net===k)).filter(Boolean);
+   const cites=wide.flatMap(([f,s])=>[...s.values()].map(r=>r.i));
+   add('reach','The thread crosses group lines',`${nets.length>=2?`It spans ${nets.length} networks: ${cn.map(c=>c.name).join(', ')}.`:''}${wide.length?` ${wide.map(([f,s])=>`${nm(f)} holds stakes in ${s.size} of these entities`).join('; ')}.`:''}`,cites.length?cites:t.rels.map(r=>r.i),wide.length?{label:`pin ${nm(wide[0][0])} to the thread`,pin:wide[0][0]}:null)}
+  else checked.push('the thread stays inside one network');}
+
+ // 10 flagged entities on or next to the thread
+ {const fl=new Map();for(const id of T){if(E[id].flag)fl.set(id,null);for(const r of adj[id])if(E[oth(r,id)].flag&&!fl.has(oth(r,id)))fl.set(oth(r,id),r)}
+  if(fl.size){const list=[...fl];add('flag',`${fl.size} flagged ${fl.size===1?'entity is':'entities are'} on or next to the thread`,list.map(([id,r])=>r?`${nm(id)}, one step from ${nm(oth(r,id))}`:`${nm(id)}, on the thread`).join('; ')+'.',list.map(([,r])=>r&&r.i).filter(x=>x!=null),{label:`pin ${nm(list[0][0])} to the thread`,pin:list[0][0]})}
+  else checked.push('no flagged entities on or next to the thread');}
+
+ return{obs,checked};
+}
+
+function questionsFor(sig,t){
+ const q=[],has=k=>sig.obs.find(o=>o.kind===k);
+ const pinCo=t.pins.find(p=>['company','conglomerate'].includes(p.e.t));
+ if(pinCo)q.push({q:`Who ultimately controls ${pinCo.e.name}, and through how many layers?`,d:'onboarding, KYC',a:'now',s:'ownership links and stakes'});
+ if(has('weak'))q.push({q:'Can the unconfirmed links on the route be confirmed from a registry or filing?',d:'any, before acting',a:'needs',s:'company registries, exchange filings'});
+ if(has('shared'))q.push({q:'What did the shared people decide on each board, and when?',d:'conflict of interest',a:'partly',s:'roles held now; dated filings needed'});
+ if(has('political'))q.push({q:'Is the political role current, and did it overlap with deals involving the thread?',d:'enhanced due diligence',a:'partly',s:'years held now; procurement and dated filings needed'});
+ if(has('litigation'))q.push({q:'Were the lawsuits won, settled or are they ongoing?',d:'partnership, supplier risk',a:'needs',s:'court records'});
+ if(has('loop'))q.push({q:'Why do these companies hold stakes in each other, and who benefits at the top?',d:'investment, KYC',a:'partly',s:'stakes now; exchange filings needed'});
+ if(has('broker'))q.push({q:`Is ${has('broker').text.match(/through (.+?)\. It/)?.[1]||'the broker'} the right party to approach to verify this connection?`,d:'next step',a:'now',s:'routes on the map'});
+ if(has('dormant'))q.push({q:'When did the dormant companies close, and did assets move before they did?',d:'investigation',a:'needs',s:'registry dates, property records'});
+ q.push({q:'Are any of these entities or their owners on a sanctions list, or one step from one?',d:'compliance, a hard stop',a:'needs',s:'sanctions and PEP lists'});
+ q.push({q:'Has anyone on the thread been named in adverse media in the last 2 years?',d:'reputation',a:'needs',s:'news monitoring'});
+ return q;
+}
+
+function moveFor(o){return o.move?[o.move]:[]}
+function runMove(m){
+ if(m.pin!=null){if(!st.pins.includes(m.pin))st.pins.push(m.pin);closeInvestigate();if(scene.byId.has(m.pin)){scene.showThread();panelsThread()}else{setTrace(`<b>${esc(nm(m.pin))}</b> was pinned but is not on this map; raise the degree to see it.`);panelsThread()}return}
+ if(m.rels){closeInvestigate();scene.showRels(m.rels);return}
+ if(m.origin!=null){closeInvestigate();go(m.origin);return}
+ if(m.official){closeInvestigate();st.src=new Set(['official']);sidebar();render();return}
+ if(m.deg){closeInvestigate();st.deg=Math.min(5,st.deg+1);sidebar();render();return}
+}
+
+let invState=null;
+function openInvestigate(){
+ if(!scene||!scene.threadOf)return;
+ const t=scene.thread||scene.threadOf();if(!t.pins.length)return;
+ const sig=computeSignals(t),qs=questionsFor(sig,t);
+ invState={t,sig,qs,ai:null};
+ renderInvestigate();
+ $('inv').hidden=false;$('rkey').hidden=true;$('counts').hidden=true;$('inv').scrollTop=0;$('invBack').focus();
+}
+function closeInvestigate(){$('inv').hidden=true;$('rkey').hidden=!!st.table||st.view!=='detail';$('counts').hidden=!!st.table}
+function citeBtn(ids){const v=ids.filter(i=>scene&&scene.lmap&&scene.lmap.has(i)).length,n=ids.length,w=n===1?'link':'links';
+ if(!v)return`<button class="tbtn" disabled title="open more degrees or show more types to bring them onto the map">${n} cited ${w} beyond this map</button>`;
+ return`<button class="tbtn" data-cite="${ids.join(',')}">${v===n?`show ${n} cited ${w}`:`show ${v} of ${n} cited links on the map`}</button>`}
+function renderInvestigate(){
+ const{t,sig,qs,ai}=invState;
+ const pins=t.pins.map(p=>`<span class="ipin">${icon(p.e.t,'#fff',12)}${esc(p.e.name)}</span>`).join('');
+ const conf=c=>`<span class="conf" style="--k:${CONF[c].c}" title="${CONF[c].d}">${CONF[c].t}</span>`;
+ const obs=sig.obs.map((o,k)=>`<article class="obs"><h4>${esc(o.title)}${conf(o.conf)}</h4><p>${esc(o.text)}</p><div class="iacts">${citeBtn(o.cites)}${o.move?`<button class="tbtn" data-move="${k}">${esc(o.move.label)}</button>`:''}</div></article>`).join('')||'<p class="imuted">nothing stood out in the ten checks.</p>';
+ const chk=sig.checked.length?`<details class="chk"><summary>checked, nothing found (${sig.checked.length})</summary><ul>${sig.checked.map(c=>`<li>${esc(c)}</li>`).join('')}</ul><p class="imuted">nothing recorded is not the same as nothing there: this dataset has gaps.</p></details>`:'';
+ const ans={now:'answerable now',partly:'partly answerable',needs:'needs new data'};
+ const qh=qs.map(q=>`<li><p>${esc(q.q)}</p><div class="qmeta"><span class="qa ${q.a}">${ans[q.a]}</span><span>${esc(q.d)}</span><span class="imuted">${esc(q.s)}</span></div></li>`).join('');
+ const moves=[{label:'open one more degree',deg:true},{label:'show official sources only',official:true}].concat(t.pins.filter(p=>p.id!==st.origin).slice(0,2).map(p=>({label:`make ${p.e.name} the centre`,origin:p.id})));
+ invState.moves=moves;
+ const mv=moves.map((m,k)=>`<li><button class="tbtn" data-gm="${k}">${esc(m.label)}</button></li>`).join('')+`<li><button class="tbtn" data-cite="${t.rels.map(r=>r.i).join(',')}">show the thread's ${t.rels.length} links</button></li>`;
+ $('invBody').innerHTML=`
+ <header class="ihead"><div><h2>investigate</h2><div class="ipins">${pins}</div><p class="imuted">${t.pins.length} pinned · ${t.rels.length} joining ${t.rels.length===1?'relationship':'relationships'} · computed from this prototype's fictional data</p></div></header>
+ <section class="iai" id="iai">${aiBlock(ai)}</section>
+ <div class="igrid">
+  <section><h3>observations <span class="imuted">${sig.obs.length} of 10 checks found something</span></h3>${obs}${chk}</section>
+  <section><h3>questions to ask next</h3><ol class="qs">${qh}</ol></section>
+  <section><h3>moves on the map</h3><ul class="mv">${mv}</ul><p class="imuted">each move closes this view and changes the map; your thread stays pinned.</p></section>
+ </div>`;
+ $('invBody').querySelectorAll('[data-cite]').forEach(b=>b.onclick=()=>runMove({rels:b.dataset.cite.split(',').filter(Boolean).map(Number)}));
+ $('invBody').querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>runMove(sig.obs[+b.dataset.move].move));
+ $('invBody').querySelectorAll('[data-gm]').forEach(b=>b.onclick=()=>runMove(moves[+b.dataset.gm]));
+ bindAI();
+}
+
+/* ---------- a reading by Claude (claude.ai version only) ---------- */
+let samplerP=null;
+function sampler(){if(samplerP)return samplerP;if(!(window.claude&&window.claude.use))return Promise.resolve(null);samplerP=window.claude.use('sample').catch(()=>null);return samplerP}
+function aiBlock(ai){
+ if(!ai)return`<div class="aibar"><div><b>Claude's reading</b><p class="imuted" id="aiNote">checking whether Claude is available here…</p></div><button class="tbtn go" id="aiBtn" hidden>ask Claude</button></div>`;
+ if(ai.state==='busy')return`<div class="aibar"><div><b>Claude's reading</b><p class="imuted">reading the thread and its signals…</p></div></div>`;
+ if(ai.state==='error')return`<div class="aibar"><div><b>Claude's reading</b><p class="imuted">${esc(ai.msg)}</p></div><button class="tbtn" id="aiBtn">try again</button></div>`;
+ const r=ai.r;
+ return`<div class="aibar"><div><b>Claude's reading</b><p class="imuted">written by Claude from the cited links only; check before relying on it.</p></div><button class="tbtn" id="aiBtn">ask again</button></div>
+ <p class="aisum">${esc(r.summary||'')}</p>
+ ${r.observations.length?`<ul class="aiobs">${r.observations.map(o=>`<li><p>${esc(o.text)}</p><div class="iacts">${citeBtn(o.cites)}<span class="imuted">${esc(o.confidence||'')}</span></div></li>`).join('')}</ul>`:''}
+ ${r.questions.length?`<p class="imuted" style="margin:10px 0 4px">Claude's further questions</p><ul class="aiq">${r.questions.map(q=>`<li>${esc(q.text)} <span class="qa ${q.answerable}">${esc({now:'answerable now',partly:'partly answerable',needs:'needs new data'}[q.answerable]||'')}</span>${q.source?` <span class="imuted">${esc(q.source)}</span>`:''}</li>`).join('')}</ul>`:''}
+ ${ai.dropped?`<p class="imuted">${ai.dropped} uncited ${ai.dropped===1?'statement was':'statements were'} left out.</p>`:''}`;
+}
+function bindAI(){
+ const ai=invState.ai;
+ sampler().then(s=>{
+  const b=$('aiBtn'),n=$('aiNote');
+  if(!s){if(n)n.textContent='not available in this copy. The claude.ai version of the prototype can ask Claude; the GitHub copy shows the computed checks only.';return}
+  if(n&&!ai)n.textContent='Claude reads only this thread, its links and the checks above, and must cite a link for every observation.';
+  if(b){b.hidden=false;$('invBody').querySelectorAll('#iai [data-cite]').forEach(x=>x.onclick=()=>runMove({rels:x.dataset.cite.split(',').filter(Boolean).map(Number)}));b.onclick=()=>askClaude(s)}
+ });
+}
+async function askClaude(sample){
+ const{t,sig}=invState;
+ const relIds=new Set(t.rels.map(r=>r.i));sig.obs.forEach(o=>o.cites.forEach(i=>relIds.add(i)));
+ const rels=[...relIds].slice(0,160).map(i=>{const r=Rr[i];return{id:i,from:r.a,to:r.b,type:r.t,label:r.l,source:r.src,detail:r.det||''}});
+ const entIds=new Set(t.nodes.map(n=>n.id));rels.forEach(r=>{entIds.add(r.from);entIds.add(r.to)});
+ const ents=[...entIds].map(id=>{const e=E[id];return{id,name:e.name,type:e.t,country:e.c,status:e.s,flagged:!!e.flag,politically_exposed:!!(e.x&&e.x.pep)}});
+ const prompt=`You support a due-diligence analyst exploring a network of companies and people. The data is a fictional prototype dataset.
+Pinned entities (the thread): ${JSON.stringify(t.pins.map(p=>p.id))}
+Entities: ${JSON.stringify(ents)}
+Relationships (direction from -> to; for shareholder/subsidiary the "from" side owns the "to" side): ${JSON.stringify(rels)}
+Computed signals (already verified): ${JSON.stringify(sig.obs.map(o=>({pattern:o.kind,text:o.text,cites:o.cites,weakest_source:o.conf})))}
+Checked with nothing found: ${JSON.stringify(sig.checked)}
+
+Write a short reading that helps the analyst decide what to look into next.
+Rules:
+- Use only the data above. Never guess motives or wrongdoing; describe patterns neutrally ("X and Y share two directors", not "X controls Y").
+- Every observation must cite one or more relationship ids from the list above.
+- Say how firm each observation is from its sources (official, media, unconfirmed, leaked).
+- Prefer connections across signals that the separate checks do not state on their own.
+- Where the data cannot answer something, say so and name the kind of source that would.
+Return JSON only: {"summary": string of at most 60 words, "observations": [{"text": string, "cites": [relationship ids], "confidence": "firm" | "reported" | "check"}] (at most 4), "questions": [{"text": string, "answerable": "now" | "partly" | "needs", "source": string}] (at most 4)}`;
+ invState.ai={state:'busy'};$('iai').innerHTML=aiBlock(invState.ai);
+ try{
+  const v=await sample.json(prompt,{modelTier:'default'});
+  const ok=new Set(rels.map(r=>r.id));let dropped=0;
+  const observations=(Array.isArray(v&&v.observations)?v.observations:[]).map(o=>({text:String(o.text||''),confidence:String(o.confidence||''),cites:(Array.isArray(o.cites)?o.cites:[]).map(Number).filter(i=>ok.has(i))})).filter(o=>{if(!o.cites.length||!o.text){dropped++;return false}return true});
+  const questions=(Array.isArray(v&&v.questions)?v.questions:[]).map(q=>({text:String(q.text||''),answerable:['now','partly','needs'].includes(q.answerable)?q.answerable:'',source:String(q.source||'')})).filter(q=>q.text);
+  invState.ai={state:'done',r:{summary:String((v&&v.summary)||''),observations,questions},dropped};
+ }catch(e){
+  invState.ai={state:'error',msg:e&&e.code==='not_granted'?'Claude was not allowed to read this thread.':e&&e.code==='rate_limited'?'Claude is busy right now; try again in a minute.':'Claude could not read the thread this time.'};
+ }
+ if(!$('inv').hidden){$('iai').innerHTML=aiBlock(invState.ai);bindAI()}
 }
 
 /* ---------- ring legend (always shown with a network) ---------- */
@@ -699,24 +1001,52 @@ function toggleKey(force){
 function card(e,d){
  const canOrigin=['individual','family','company','conglomerate'].includes(e.t)&&e.id!==st.origin;
  const status=e.s==='deceased'?' <span class="x">(deceased)</span>':'';
- return`<div class="card"><div class="ic"><button ${canOrigin?'':'disabled'} data-origin="${e.id}" title="make origin" aria-label="make ${esc(e.name)} the origin of the map"><svg width="18" height="18" viewBox="-8 -8 16 16" fill="none" stroke="#9fb2cb" stroke-width="1.2"><use href="#s-target"/></svg></button>${icon(e.t,'#fff',26)}<span class="ord">${d!=null?ord(d):''}</span></div>
+ return`<div class="card"><div class="ic"><button ${canOrigin?'':'disabled'} data-origin="${e.id}" title="make origin" aria-label="make ${esc(e.name)} the origin of the map"><svg width="18" height="18" viewBox="-8 -8 16 16" fill="none" stroke="#9fb2cb" stroke-width="1.2"><use href="#s-target"/></svg></button>${st.view==='detail'&&scene&&scene.byId&&scene.byId.has(e.id)?`<button data-pin="${e.id}" title="${st.pins.includes(e.id)?'remove from thread':'pin to thread'}" aria-label="${st.pins.includes(e.id)?'remove':'pin'} ${esc(e.name)} ${st.pins.includes(e.id)?'from':'to'} the thread">${st.pins.includes(e.id)?UNPIN:PIN}</button>`:''}${icon(e.t,'#fff',26)}<span class="ord">${d!=null?ord(d):''}</span></div>
  <div class="bd"><h3>${esc(e.name)}${status}${e.flag?`<svg class="flag" width="14" height="14" viewBox="-6 -7 12 14" aria-label="blacklisted"><use href="#s-flag" fill="none" stroke="#ff8c00" stroke-width="1.3"/></svg>`:''}</h3><div class="nat">${esc(e.nat)}</div>
  <dl>${facts(e).filter(f=>f[0]!=='associated to').concat([['associations',facts(e).find(f=>f[0]==='associated to')?.[1]]]).filter(f=>f[1]).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${v}</dd>`).join('')}</dl></div></div>`;
 }
 function chip(t,l,det,short){const long=t==='litigation'&&det&&!short;return`<span class="chip" style="--c:var(--${t})"><span>${esc(l)}</span>${det?`<span class="${long?'det':''}">${esc(det)}</span>`:''}</span>`}
-function bindPanels(){ $('panels').querySelectorAll('[data-origin]').forEach(b=>b.onclick=()=>go(+b.dataset.origin));$('panels').scrollTop=0;requestAnimationFrame(refit) }
+function bindPanels(){ $('panels').querySelectorAll('[data-origin]').forEach(b=>b.onclick=()=>go(+b.dataset.origin));$('panels').querySelectorAll('[data-pin]').forEach(b=>b.onclick=()=>togglePin(+b.dataset.pin));$('panels').querySelectorAll('[data-inv]').forEach(b=>b.onclick=()=>{const ids=b.dataset.inv.split(',').map(Number);ids.forEach(id=>{if(!st.pins.includes(id))st.pins.push(id)});st.sel=null;scene.showThread();panelsThread();openInvestigate()});$('panels').scrollTop=0;requestAnimationFrame(refit) }
 function panelsCong(e){$('panels').innerHTML=card(e)+`<p style="margin:8px 0 0;flex:none"><button class="box" style="cursor:pointer;padding:8px 14px;border-color:var(--accent)" data-origin="${e.id}">open this network</button></p>`;bindPanels()}
 function panelsNet(d){
  const a=E.find(e=>e.t==='conglomerate'&&e.net===d.a),b=E.find(e=>e.t==='conglomerate'&&e.net===d.b);
  const by=Object.entries(d.by).sort((x,y)=>y[1]-x[1]);
  $('panels').innerHTML=card(a)+`<div class="link" style="--c:#fff"><span class="box" style="position:relative;left:-18px;margin-right:-24px">${nf.format(d.n)}</span><span class="tally" role="list" aria-label="relationships by type, largest first">${by.map(([t,n])=>`<b role="listitem" style="--c:var(--${t})">${nf.format(n)}</b><span style="--c:var(--${t})">${esc(t)}</span>`).join('')}</span></div>`+card(b);bindPanels();
 }
-function panelsEnt(n){$('panels').innerHTML=card(n.e,n.d);bindPanels()}
+function panelsEnt(n,withThread){$('panels').innerHTML=(withThread&&st.pins.length?threadHead():'')+card(n.e,n.d);bindTH();bindPanels()}
 function panelsRel(l){
  const r=l.r,a=E[r.a],b=E[r.b],da=cur.B.dist.get(r.a),db=cur.B.dist.get(r.b);
- $('panels').innerHTML=card(a,da)+`<div class="link" style="--c:var(--${r.t})">${chip(r.t,r.l,r.det)}<span class="lbl" style="margin-left:14px;font-size:12px">${esc(r.t)} · ${esc(r.src)} source</span></div>`+card(b,db);bindPanels();
+ $('panels').innerHTML=card(a,da)+`<div class="link" style="--c:var(--${r.t})">${chip(r.t,r.l,r.det)}<span class="lbl" style="margin-left:14px;font-size:12px">${esc(r.t)} · ${esc(r.src)} source</span></div>`+card(b,db)+`<p style="margin:8px 0 0;flex:none"><button class="tbtn" data-inv="${r.a},${r.b}">investigate this relationship</button></p>`;bindPanels();
 }
-function clearSel(){st.sel=null;$('panels').innerHTML='';st._hl&&st._hl(null);refit()}
+function clearSel(){st.sel=null;$('panels').innerHTML='';st._hl&&st._hl(null);if(st.pins.length&&st.view==='detail')panelsThread();refit()}
+/* ---------- threads ---------- */
+const PIN='<svg width="16" height="16" viewBox="-8 -8 16 16" fill="none" stroke="#ff8c00" stroke-width="1.6" aria-hidden="true"><circle r="5.5"/><path d="M-2.6 0h5.2M0 -2.6v5.2"/></svg>',UNPIN='<svg width="16" height="16" viewBox="-8 -8 16 16" fill="none" stroke="#ff8c00" stroke-width="1.6" aria-hidden="true"><circle r="5.5" fill="#ff8c0033"/><path d="M-2.6 0h5.2"/></svg>';
+function togglePin(id){
+ if(st.view!=='detail'||!scene||!scene.showThread)return;
+ const i=st.pins.indexOf(id);i<0?st.pins.push(id):st.pins.splice(i,1);
+ st.sel=null;scene.showThread();
+ if(st.pins.length)panelsThread();else{$('panels').innerHTML='';refit()}
+}
+function clearPins(){st.pins=[];if(scene&&scene.showThread)scene.showThread();$('panels').innerHTML='';refit()}
+function threadHead(){
+ const t=scene.thread||scene.threadOf();
+ return`<div class="thead"><div><b>thread</b> · ${t.pins.length} pinned · ${t.rels.length} ${t.rels.length===1?'relationship':'relationships'}${t.missing.length?` · ${t.missing.length} off this map`:''}</div>
+ <div class="tacts"><button class="tbtn go" id="invBtn">investigate thread</button><button class="tbtn" id="clrBtn">clear</button></div></div>`;
+}
+function bindTH(){const a=$('invBtn'),c=$('clrBtn');if(a)a.onclick=openInvestigate;if(c)c.onclick=clearPins}
+function panelsThread(){
+ const t=scene.thread||scene.threadOf();if(!t.pins.length){$('panels').innerHTML='';return}
+ let h=threadHead();
+ t.pins.forEach((p,i)=>{
+  if(i){const pa=t.paths.find(x=>x.to===p);
+   if(pa&&pa.rels.length){h+=`<div class="link tpath" style="--c:#ff8c00"><span class="lbl tv">joined via ${pa.rels.length} ${pa.rels.length===1?'relationship':'relationships'} from ${esc(pa.from.e.name)}</span>`+
+    pa.rels.map((r,j)=>chip(r.t,r.l,r.det,1)+(j<pa.rels.length-1?`<span class="tv">${esc(pa.nodes[j+1].e.name)}</span>`:'')).join('')+`</div>`}
+   else if(t.loose.includes(p))h+=`<div class="link tpath" style="--c:#6f89aa"><span class="lbl tv">no visible route to the thread: raise the degree or show more types</span></div>`;
+   else h+=`<div class="link tpath" style="--c:#ff8c00"><span class="lbl tv">already on the thread's route</span></div>`;}
+  h+=card(p.e,p.d);
+ });
+ $('panels').innerHTML=h;bindTH();bindPanels();
+}
 
 /* ---------- table alternative ---------- */
 function renderTable(){
