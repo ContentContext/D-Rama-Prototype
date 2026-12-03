@@ -561,9 +561,7 @@ function drawDetail(W,H){
   L.rg.attr('opacity',fadeIn);
   L.rg.selectAll('circle').data(circ,x=>x.id).join('circle').attr('cx',RG.cx).attr('cy',RG.cy).attr('r',x=>Math.max(0,x.r)).attr('fill',x=>`url(#${x.id})`).attr('opacity',x=>x.op)
    .attr('stroke',x=>RG.hi!=null&&x.id==='rg'+RG.hi?'#b9d4ee':'none').attr('stroke-opacity',.55).attr('stroke-width',1.4/k);
-  const fs=11/k;
-  L.rg.selectAll('text').data(live,r=>r.d).join('text').attr('class','ring-lab').attr('text-anchor','middle')
-   .attr('x',RG.cx).attr('y',r=>RG.cy-r.r+fs*1.45).attr('font-size',fs).attr('opacity',r=>r.op*.8).text(r=>ordn(r.d)+' degree');
+  L.rg.selectAll('text').remove(); // degree labels removed: the ring legend names each ring
   return mv;
  }
  const ep=L.eg.selectAll('path').data(allLinks,l=>l.r.i).join('path').attr('class','e').attr('stroke',l=>`var(--${l.r.t})`).attr('stroke-dasharray',l=>SRC[l.r.src]);

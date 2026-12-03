@@ -10,6 +10,7 @@ A working prototype of the Datarama network mapping tool, rebuilt from the 2016 
 |---|---|
 | `index.html` | The mapping tool: global conglomerate view, detailed network view, search, filters, entity and relationship panels, table view |
 | `data.json` | Synthetic dataset: 1,907 entities, 6,282 relationships |
+| `icon-samples/` | Five style studies for the entity symbols (hairline, soft solids, ringed badges, duotone, faceted), each drawn on the same network |
 | `motion-samples/` | The five entrance-motion studies (sprout, bloom, currents, tide, murmuration) used to choose the tool's motion |
 | `scripts/gen.py` | Seeded generator that writes `data.json` |
 
