@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Datarama faceted studies</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600&display=swap">
+<style>
+/* VOICE: a type-specimen sheet for map symbols — quiet, exact, side by side
+   IDEA: five cuts of the same six glyphs, each set in a working map so the choice is judged in use
+   PICTURE: every card is the same Northgate network drawn in that style, with a large specimen row above it
+   COLOUR and TYPE: the tool's navy map and relationship hues; Figtree; lowercase as in the assets pack
+   LAYOUT: controls band, five lettered cards, a short comparison table */
+:root{color-scheme:dark;--map:#283246;--strip:#27303e;--panel:#222a37;--band:#425677;--line:#3a4659;--ink:#fff;--muted:#9fb2cb;--accent:#ff8c00;
+ --personal:#ff5c75;--professional:#007efc;--shareholder:#ff8c00;--subsidiary:#999999;--political:#b464e6;--commercial:#00c8b4;--litigation:#bed232;
+ --f:'Figtree','Avenir Next',Avenir,'Segoe UI',system-ui,sans-serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--map);color:var(--ink);font:16px/1.55 var(--f);overflow-x:clip}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.band{padding:clamp(22px,3.4vw,48px) max(4vw,16px)}
+header.band{background:var(--strip);padding-bottom:22px}
+h1{font-weight:300;font-size:clamp(30px,4vw,44px);line-height:1.08;margin:0 0 10px;text-wrap:balance}
+.lede{color:var(--muted);max-width:70ch;margin:0}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;position:sticky;top:0;z-index:10;background:var(--strip);padding:10px max(4vw,16px);border-top:1px solid var(--line);box-shadow:0 6px 14px #0003}
+.seg{display:inline-flex;border:1px solid var(--band);border-radius:22px;overflow:hidden}
+.seg button{background:none;border:0;padding:0 14px;min-height:40px;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--band);color:#fff}
+.lbl{color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,560px),1fr));gap:24px}
+.card{background:var(--strip);box-shadow:0 6px 18px #0004;display:flex;flex-direction:column}
+.head{padding:16px 18px 6px;display:flex;gap:14px;align-items:baseline}
+.head .L{font-size:30px;font-weight:300;line-height:1}
+.head h2{margin:0;font-size:19px;font-weight:500}
+.desc{padding:0 18px 12px;margin:0;color:#dde5ef;font-size:15px;max-width:62ch}
+.spec{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:14px 12px 10px;background:var(--panel);border-block:1px solid var(--line)}
+.spec figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.spec figcaption{font-size:12px;color:var(--muted);text-align:center;line-height:1.2}
+.balrow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:6px 12px 8px;background:var(--panel);border-bottom:1px solid var(--line);font-size:11.5px;color:var(--muted);text-align:center;font-variant-numeric:tabular-nums}.balrow b{color:#dbe4f0;font-weight:500}
+@media(max-width:600px){.balrow{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.states{display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px 18px;font-size:12.5px;color:var(--muted);border-bottom:1px solid var(--line)}
+.states span{display:inline-flex;gap:6px;align-items:center}
+.map{position:relative;aspect-ratio:16/10;background:var(--map)}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.notes{padding:12px 18px 16px;display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:14px;margin:0}
+.notes dt{color:var(--muted)}.notes dd{margin:0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:400}
+footer{color:var(--muted);font-size:13px;margin-top:16px}
+.tip{position:absolute;pointer-events:none;background:var(--map);border:1px solid #fff;padding:1px 6px;font-size:12px;white-space:nowrap;transform:translate(-50%,-150%)}
+@media(max-width:600px){.spec{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:12px}.notes{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="band">
+ <h1>direction E, recut and rebalanced</h1>
+ <p class="lede">Three ways to cut the faceted symbols in different directions, beside the first study. In the three new cuts every shape has the same area (with a small lift for pointed shapes, which look smaller at equal area) and the same average brightness, so no symbol shouts louder than another. The light always comes from the upper left.</p>
+</header>
+<div class="ctrl" role="toolbar" aria-label="sample controls">
+ <span class="lbl">map size</span>
+ <span class="seg" id="zoom"><button data-v="1" aria-pressed="true">as in the tool</button><button data-v="1.8">close up</button></span>
+ <span class="seg" id="lines"><button data-v="1" aria-pressed="true">with lines</button><button data-v="0">symbols only</button></span>
+</div>
+<section class="band"><div class="grid" id="grid"><p class="lbl">loading the network…</p></div></section>
+<section class="band" style="padding-top:0">
+ <h2 style="font-weight:400;font-size:24px;margin:0 0 10px">how they compare</h2>
+ <table><thead><tr><th>study</th><th>character</th><th>reads best</th><th>watch out for</th></tr></thead><tbody id="cmp"></tbody></table>
+ <footer>Balance: area in square units at the tool's base size; brightness is the area-weighted mean of each facet's tone, recess included (0 black, 100 white). Conglomerates and family groups carry a recess on purpose, so they read slightly heavier than single entities. Prototype studies on fictional synthetic data.</footer>
+</section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+{
+const TYPES=['individual','company','conglomerate','family','government','organisation'];
+const NAMES={individual:'individual',company:'company',conglomerate:'conglomerate',family:'family group',government:'government',organisation:'organisation'};
+const SRC={official:'',leaked:'1 2.5',media:'7 2 1.5 2',unconfirmed:'4 3'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+
+/* ---- geometry helpers ---- */
+const poly=(n,R,rot=-90)=>d3.range(n).map(i=>{const a=(rot+i*360/n)*Math.PI/180;return[R*Math.cos(a),R*Math.sin(a)]});
+const P=pts=>'M'+pts.map(p=>p.map(v=>+v.toFixed(2)).join(',')).join('L')+'Z';
+function rounded(pts,r){ // polygon with rounded corners
+ let d='';const n=pts.length;
+ for(let i=0;i<n;i++){const p0=pts[(i-1+n)%n],p1=pts[i],p2=pts[(i+1)%n];
+  const v1=[p0[0]-p1[0],p0[1]-p1[1]],v2=[p2[0]-p1[0],p2[1]-p1[1]],l1=Math.hypot(...v1),l2=Math.hypot(...v2);
+  const a=[p1[0]+v1[0]/l1*r,p1[1]+v1[1]/l1*r],b=[p1[0]+v2[0]/l2*r,p1[1]+v2[1]/l2*r];
+  d+=(i?'L':'M')+a.map(v=>v.toFixed(2)).join(',')+'Q'+p1.map(v=>v.toFixed(2)).join(',')+' '+b.map(v=>v.toFixed(2)).join(',')}
+ return d+'Z';
+}
+const C=(r,cx=0,cy=0)=>`M${cx-r},${cy}a${r},${r} 0 1,0 ${2*r},0a${r},${r} 0 1,0 ${-2*r},0Z`;
+const tri=R=>poly(3,R),pent=R=>poly(5,R),dia=R=>poly(4,R,-90);
+
+/* ---- faceted engine: every shape is a polygon (a circle is a 48-gon), cut into facets, each facet toned by the way it faces the light ---- */
+const LIGHT=[-0.62,-0.78]; // light from the upper left
+const area=pts=>Math.abs(pts.reduce((s,p,i)=>{const q=pts[(i+1)%pts.length];return s+p[0]*q[1]-q[0]*p[1]},0))/2;
+const centroid=pts=>{let A=0,x=0,y=0;pts.forEach((p,i)=>{const q=pts[(i+1)%pts.length],c=p[0]*q[1]-q[0]*p[1];A+=c;x+=(p[0]+q[0])*c;y+=(p[1]+q[1])*c});A/=2;return A?[x/(6*A),y/(6*A)]:[0,0]};
+function clipHalf(pts,n,c){ // keep the side where dot(p,n) >= c
+ const out=[];for(let i=0;i<pts.length;i++){const p=pts[i],q=pts[(i+1)%pts.length],dp=p[0]*n[0]+p[1]*n[1]-c,dq=q[0]*n[0]+q[1]*n[1]-c;
+  if(dp>=0)out.push(p);if((dp>=0)!==(dq>=0)){const t=dp/(dp-dq);out.push([p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t])}}return out}
+const circlePts=r=>d3.range(48).map(i=>[r*Math.cos(i/48*2*Math.PI-Math.PI/2),r*Math.sin(i/48*2*Math.PI-Math.PI/2)]);
+const scaleTo=(pts,A)=>{const k=Math.sqrt(A/area(pts));return pts.map(p=>[p[0]*k,p[1]*k])};
+const centre=pts=>{const c=centroid(pts);return pts.map(p=>[p[0]-c[0],p[1]-c[1]])};
+const SHADE='#7d90a9',LIT='#ffffff',tone=d3.interpolateRgb(SHADE,LIT);
+const lum=t=>{const c=d3.rgb(tone(t));return(0.2126*c.r+0.7152*c.g+0.0722*c.b)/255};
+// base outlines at unit size; equal area with a small optical lift for pointed shapes
+const A0=74,OPT={individual:1,company:1.07,conglomerate:1.07,family:1,government:1.02,organisation:1.03};
+const BASE={individual:circlePts(5),company:tri(7),conglomerate:tri(7),family:circlePts(5),government:pent(6),organisation:dia(6)};
+const outline=t=>centre(scaleTo(BASE[t],A0*OPT[t]));
+// cut schemes: return facets (polygons) for an outline
+const CUTS={
+ // one cut per shape, each in its own direction, always through the centre of mass
+ split:{individual:[135],company:[90],conglomerate:[90],family:[45],government:[60],organisation:[0]},
+ // two crossing cuts, offset from the centre so the four facets differ in size
+ crystal:{individual:[[120,.9],[30,-.6]],company:[[90,0],[150,1.2]],conglomerate:[[90,0],[150,1.2]],family:[[60,-.8],[150,.6]],government:[[72,0],[162,1]],organisation:[[45,0],[135,0]]},
+};
+function facetsSplit(pts,deg){const a=deg*Math.PI/180,n=[-Math.sin(a),Math.cos(a)];return[clipHalf(pts,n,0),clipHalf(pts,[-n[0],-n[1]],0)]}
+function facetsCrystal(pts,cuts){let regs=[pts];for(const[deg,off]of cuts){const a=deg*Math.PI/180,n=[-Math.sin(a),Math.cos(a)];regs=regs.flatMap(r=>[clipHalf(r,n,off),clipHalf(r,[-n[0],-n[1]],-off)]).filter(r=>r.length>2&&area(r)>.2)}return regs}
+function facetsPyramid(pts,t){ // a fan of faces from the centre to each vertex; the circle becomes a six-faced cone
+ const v=t==='individual'||t==='family'?d3.range(6).map(i=>pts[Math.round(i*pts.length/6)%pts.length]):pts;
+ if(v===pts)return pts.map((p,i)=>[[0,0],p,pts[(i+1)%pts.length]]);
+ return v.map((p,i)=>{const q=v[(i+1)%v.length],a0=Math.atan2(p[1],p[0]),a1=Math.atan2(q[1],q[0]);let A=a1<a0?a1+2*Math.PI:a1;
+  return[[0,0]].concat(d3.range(0,9).map(k=>{const a=a0+(A-a0)*k/8;return[5.05*Math.cos(a),5.05*Math.sin(a)]}).map(p2=>{const r=Math.hypot(...p2),R=Math.hypot(...pts[0]);return[p2[0]*R/r,p2[1]*R/r]}))})}
+function shadeFacets(facets,pts,target){ // tone each facet by how it faces the light, then shift so the mean brightness hits the target
+ const tot=area(pts);let ts=facets.map(f=>{const c=centroid(f),d=Math.hypot(c[0],c[1])||1;return .5-.5*((c[0]/d)*LIGHT[0]+(c[1]/d)*LIGHT[1])*-1});
+ ts=ts.map(x=>1-x); // facets facing the light are lit
+ if(target!=null){for(let it=0;it<12;it++){const m=facets.reduce((s,f,i)=>s+area(f)*lum(ts[i]),0)/tot;ts=ts.map(x=>Math.max(0,Math.min(1,x+(target-m)*1.4)))}}
+ const mean=facets.reduce((s,f,i)=>s+area(f)*lum(ts[i]),0)/tot;
+ return{ts,mean};
+}
+const svgPath=pts=>'M'+pts.map(p=>p[0].toFixed(2)+','+p[1].toFixed(2)).join('L')+'Z';
+function facetMarkup(kind,t,target,c){
+ const pts=outline(t);
+ const fac=kind==='pyramid'?facetsPyramid(pts,t):kind==='crystal'?facetsCrystal(pts,CUTS.crystal[t]):facetsSplit(pts,CUTS.split[t][0]);
+ let{ts,mean}=shadeFacets(fac,pts,target);
+ let m=c?`<path d="${svgPath(pts)}" fill="${c}"/>`:fac.map((f,i)=>`<path d="${svgPath(f)}" fill="${tone(ts[i])}" stroke="${tone(ts[i])}" stroke-width=".25" stroke-linejoin="round"/>`).join('');
+ if(t==='conglomerate'||t==='family'){ // a recessed inner mark, toned the other way, like a cut into the stone
+  const ip=pts.map(p=>[p[0]*.46,p[1]*.46]),ifac=kind==='pyramid'?facetsPyramid(ip,t):kind==='crystal'?facetsCrystal(ip,CUTS.crystal[t].map(([d,o])=>[d,o*.46])):facetsSplit(ip,CUTS.split[t][0]);
+  const it=shadeFacets(ifac,ip,null).ts.map(x=>.02+.3*(1-x));
+  m+=c?`<path d="${svgPath(ip)}" fill="#283246" fill-opacity=".5"/>`:ifac.map((f,i)=>`<path d="${svgPath(f)}" fill="#1f2836" fill-opacity="${(.55+.35*it[i]/.32).toFixed(2)}" stroke="#1f2836" stroke-opacity=".3" stroke-width=".2"/>`).join('');
+ }
+ let trueMean=mean;
+ if(!c&&(t==='conglomerate'||t==='family')){const ipA=.46*.46,op=d3.mean(fac,(f,i)=>.55+.35*Math.min(1,(.02+.3*(1-ts[i]))/.32));trueMean=mean*(1-ipA)+ipA*(op*lumHex('#1f2836')+(1-op)*mean)}
+ mean=trueMean;
+ return{m:m+`<path d="${svgPath(pts)}" fill="none" stroke="#16202c" stroke-opacity=".4" stroke-width=".55" stroke-linejoin="round"/>`,mean,area:area(pts)};
+}
+const lumHex=h=>{const c=d3.rgb(h);return(0.2126*c.r+0.7152*c.g+0.0722*c.b)/255};
+function balance(st,t){
+ if(st.bal){const b=st.bal(t);return{area:b.area,mean:b.mean}}
+ const R={individual:5,company:7,conglomerate:8.2,family:5.8,government:6.2,organisation:6.4}[t];
+ const pts={individual:circlePts(R),family:circlePts(R),company:tri(R),conglomerate:tri(R),government:pent(R),organisation:dia(R)}[t];
+ const A=area(pts),lit=area(clipHalf(pts,[-1,-1],0));
+ return{area:A,mean:(lit*lumHex('#ffffff')+(A-lit)*lumHex('#9fb0c6'))/A};
+}
+const STYLES=[
+ {k:'orig',L:'E',name:'faceted, as first drawn',ref:true,
+  desc:'The first study, for reference: every shape cut along the same diagonal, at the sizes the tool uses today.',
+  ch:'one cut for all',best:'comparison',risk:'shapes differ in size and brightness; the triangle reads lighter than the circle',
+  g:(t,c)=>{const lit=c||'#ffffff',sh=c?c:'#9fb0c6',id='f'+Math.random().toString(36).slice(2,8);
+   const shape={individual:C(5),company:P(tri(7)),conglomerate:P(tri(8.2)),family:C(5.8),government:P(pent(6.2)),organisation:P(dia(6.4))}[t];
+   const inner={conglomerate:`<path d="${P(tri(3.3).map(p=>[p[0],p[1]+.7]))}" fill="#283246" fill-opacity=".55"/>`,family:`<path d="${C(2.2)}" fill="#283246" fill-opacity=".55"/>`}[t]||'';
+   return`<clipPath id="${id}"><path d="${shape}"/></clipPath><path d="${shape}" fill="${sh}"/><path d="M-12,-12L12,-12L-12,12Z" fill="${lit}" clip-path="url(#${id})"/>${inner}<path d="${shape}" fill="none" stroke="#1b2230" stroke-opacity=".35" stroke-width=".6"/>`}},
+ {k:'split',L:'E1',name:'split, each its own way',
+  desc:'One cut per shape, each in its own direction: the circle on a diagonal, the triangle down through its apex, the diamond across its waist, the pentagon at 60 degrees. One light, upper left, so the lit face always faces it.',
+  ch:'clean, varied, still quiet',best:'telling shapes apart by their cut as well as their outline',risk:'two tones only; less depth than E2 and E3',
+  g:(t,c)=>facetMarkup('split',t,.8,c).m,bal:t=>facetMarkup('split',t,.8)},
+ {k:'pyramid',L:'E2',name:'pyramid',
+  desc:'Each shape is a low pyramid seen from above: faces run from the centre to every corner, so the triangle has three, the diamond four, the pentagon five and the circle a six-faced cone. Faces turned to the light are brightest.',
+  ch:'sculpted, architectural',best:'the most dimensional read at overview scale',risk:'more faces in the pentagon and circle; busy below 10 px',
+  g:(t,c)=>facetMarkup('pyramid',t,.8,c).m,bal:t=>facetMarkup('pyramid',t,.8)},
+ {k:'crystal',L:'E3',name:'crystal',
+  desc:'Two crossing cuts per shape, set off-centre and angled differently for each type, so the four facets vary in size like a cut gem.',
+  ch:'crafted, irregular, jewel-like',best:'a signature look that still balances',risk:'the irregular cuts can read as noise in dense areas',
+  g:(t,c)=>facetMarkup('crystal',t,.8,c).m,bal:t=>facetMarkup('crystal',t,.8)},
+];
+
+/* ---- data: the same Northgate network, degree 2, laid out once ---- */
+let NET=null;
+fetch('../data.json').then(r=>r.json()).then(d=>{
+ const E=d.e.map(a=>({id:a[0],t:a[1],name:a[2],c:a[4],s:a[5],flag:a[6],net:a[7]}));
+ const R=d.r.map((a,i)=>({i,a:a[0],b:a[1],t:a[2],src:a[4]}));
+ const adj=E.map(()=>[]);R.forEach(r=>{adj[r.a].push(r);adj[r.b].push(r)});
+ const o=(E.find(e=>e.t==='conglomerate'&&e.name.startsWith('NORTHGATE'))||E.find(e=>e.t==='conglomerate')).id;
+ const dist=new Map([[o,0]]),q=[o];
+ for(let i=0;i<q.length;i++){const u=q[i];if(dist.get(u)>=2)continue;for(const r of adj[u]){const v=r.a===u?r.b:r.a;if(!dist.has(v)&&q.length<96){dist.set(v,dist.get(u)+1);q.push(v)}}}
+ // make sure every type appears at least once for a fair comparison
+ for(const t of TYPES)if(!q.some(id=>E[id].t===t)){const r=adj.flatMap((a,id)=>dist.has(id)?a:[]).find(r=>E[r.a].t===t&&!dist.has(r.a)||E[r.b].t===t&&!dist.has(r.b));if(r){const v=dist.has(r.a)?r.b:r.a;dist.set(v,2);q.push(v)}}
+ const set=new Set(q),links=R.filter(r=>set.has(r.a)&&set.has(r.b));
+ const cnt=d3.rollup(q,v=>v.length,id=>dist.get(id)),RD=[0,Math.max(64,Math.sqrt(cnt.get(1)||0)*8.5)];RD[2]=RD[1]+Math.max(64,Math.sqrt(cnt.get(2)||0)*8.5);
+ const ns=q.map(id=>({id,e:E[id],d:dist.get(id)}));ns[0].fx=0;ns[0].fy=0;
+ const sim=d3.forceSimulation(ns).stop().force('link',d3.forceLink(links.map(r=>({source:r.a,target:r.b}))).id(n=>n.id).distance(34).strength(.06))
+  .force('charge',d3.forceManyBody().strength(-34).distanceMax(200)).force('collide',d3.forceCollide(7.5)).force('r',d3.forceRadial(n=>RD[n.d]).strength(.95));
+ for(let i=0;i<300;i++)sim.tick();
+ const by=new Map(ns.map(n=>[n.id,n]));
+ // a pinned and a flagged example for the states row
+ NET={ns,by,links,RD,origin:o,pinned:ns.find(n=>n.d===2&&n.e.t==='individual')?.id,flagged:ns.find(n=>n.e.flag)?.id};
+ build();
+}).catch(e=>{$('grid').textContent='the dataset could not be loaded: '+e.message});
+
+const G={zoom:1,lines:1};
+function iconSvg(st,t,size,opts={}){
+ const w=size,sc=size/18;
+ const ring=opts.origin?`<circle r="8.6" fill="#283246" stroke="#6f89aa" stroke-width="${1.2/1.3}"/>`:'';
+ const pin=opts.pinned?`<circle r="${t==='conglomerate'||t==='family'?10.4:9.4}" fill="none" stroke="#ff8c00" stroke-width="1.4"/>`:'';
+ const flag=opts.flag?`<path d="M7 -9v8M7 -9h5l-1.4 2 1.4 2h-5" fill="none" stroke="#ff8c00" stroke-width="1.1"/>`:'';
+ return`<svg width="${w}" height="${w}" viewBox="-12 -12 24 24" aria-hidden="true" style="overflow:visible"><g opacity="${opts.dim?.25:1}">${ring}<g transform="scale(${opts.origin?1.25:1})">${st.g(t,opts.dim?'#8a94a3':undefined)}</g>${pin}${flag}</g></svg>`;
+}
+function build(){
+ $('grid').innerHTML=STYLES.map(s=>`<article class="card" id="c-${s.k}">
+  <div class="head"><span class="L">${s.L}</span><h2>${s.name}</h2></div>
+  <p class="desc">${esc(s.desc)}</p>
+  <div class="spec">${TYPES.map(t=>`<figure>${iconSvg(s,t,44)}<figcaption>${NAMES[t]}</figcaption></figure>`).join('')}</div>
+  <div class="balrow">${TYPES.map(t=>{const b=balance(s,t);return`<span><b>${b.area.toFixed(0)}</b> area · <b>${Math.round(b.mean*100)}</b> bright</span>`}).join('')}</div>
+  <div class="states"><span>${iconSvg(s,'conglomerate',26,{origin:true})} centre</span><span>${iconSvg(s,'individual',22,{pinned:true})} pinned</span><span>${iconSvg(s,'company',22,{flag:true})} flagged</span><span>${iconSvg(s,'company',22,{dim:true})} dimmed</span><span>${iconSvg(s,'individual',12)}${iconSvg(s,'company',12)}${iconSvg(s,'family',12)} at 12 px</span></div>
+  <div class="map" data-k="${s.k}" role="img" aria-label="Northgate network drawn in the ${s.name} style"></div>
+  <dl class="notes"><dt>character</dt><dd>${s.ch}</dd><dt>reads best for</dt><dd>${s.best}</dd><dt>watch out for</dt><dd>${s.risk}</dd></dl>
+ </article>`).join('');
+ $('cmp').innerHTML=STYLES.map(s=>`<tr><td><b>${s.L}</b> ${s.name}</td><td>${s.ch}</td><td>${s.best}</td><td>${s.risk}</td></tr>`).join('');
+ drawMaps();
+ document.querySelectorAll('#zoom button').forEach(b=>b.onclick=()=>{G.zoom=+b.dataset.v;document.querySelectorAll('#zoom button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawMaps()});
+ document.querySelectorAll('#lines button').forEach(b=>b.onclick=()=>{G.lines=+b.dataset.v;document.querySelectorAll('#lines button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawMaps()});
+}
+function drawMaps(){
+ const{ns,links,RD,origin,pinned,flagged,by}=NET;
+ const ext=RD[2]+30,Z=G.zoom;
+ document.querySelectorAll('.map').forEach(host=>{
+  const s=STYLES.find(x=>x.k===host.dataset.k);
+  // the view: whole network, or a close-up on the first ring
+  const vh=Z>1?ext*.7:ext*2.12,vw=vh*1.6,cx=Z>1?ext*.35:0,cy=Z>1?-ext*.05:0;
+  const defs=TYPES.map(t=>`<g id="${s.k}-${t}">${s.g(t)}</g>`).join('');
+  const rings=[2,1].map(d=>`<circle r="${RD[d]+18}" fill="url(#${s.k}-rg${d})"/>`).join('');
+  const grads=[1,2].map(d=>{const f=((d===1?26:RD[1]+18)/(RD[d]+18)).toFixed(3);return`<radialGradient id="${s.k}-rg${d}"><stop offset="0" stop-color="#9cc3e6" stop-opacity="0"/><stop offset="${f}" stop-color="#9cc3e6" stop-opacity="0"/><stop offset=".97" stop-color="#9cc3e6" stop-opacity=".09"/><stop offset="1" stop-color="#9cc3e6" stop-opacity=".16"/></radialGradient>`}).join('');
+  const edges=G.lines?links.map(r=>{const a=by.get(r.a),b=by.get(r.b);return`<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="var(--${r.t})" stroke-opacity=".75" stroke-width=".8" stroke-dasharray="${SRC[r.src]}"/>`}).join(''):'';
+  const scale=n=>n.id===origin?1.6:(n.e.t==='conglomerate'||n.e.t==='family')?1.05:.85;
+  const nodes=ns.slice().sort((a,b)=>b.d-a.d).map(n=>{const sc=scale(n);
+   const extra=(n.id===origin?`<circle r="13" fill="#283246" stroke="#6f89aa" stroke-width="1.5"/>`:'')+
+    (n.id===pinned?`<circle r="11.5" fill="none" stroke="#ff8c00" stroke-width="1.8"/>`:'')+
+    (n.id===flagged?`<path d="M9 -12v9M9 -12h6l-1.6 2.2 1.6 2.2h-6" fill="none" stroke="#ff8c00" stroke-width="1.2"/>`:'');
+   return`<g transform="translate(${n.x.toFixed(1)},${n.y.toFixed(1)})" data-name="${esc(n.e.name)}">${extra}<use href="#${s.k}-${n.e.t}" transform="scale(${sc})"/><circle r="9" fill="transparent"/></g>`}).join('');
+  host.innerHTML=`<svg viewBox="${cx-vw/2} ${cy-vh/2} ${vw} ${vh}"><defs>${defs}${grads}</defs>${rings}${edges}${nodes}</svg><span class="tip" hidden></span>`;
+  const tip=host.querySelector('.tip');
+  host.querySelectorAll('g[data-name]').forEach(g=>{g.onmouseenter=()=>{const r=g.getBoundingClientRect(),h=host.getBoundingClientRect();tip.textContent=g.dataset.name;tip.style.left=(r.left+r.width/2-h.left)+'px';tip.style.top=(r.top-h.top)+'px';tip.hidden=false};g.onmouseleave=()=>tip.hidden=true});
+ });
+}
+}
+</script>
+</body>
+</html>
