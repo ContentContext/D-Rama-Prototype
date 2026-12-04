@@ -1115,19 +1115,20 @@ function v3Build(){
   const lon=Math.atan2(n.fin.y-c.y,n.fin.x-c.x),r=Math.hypot(n.fin.x-c.x,n.fin.y-c.y),[lo,hi]=band.get(n.d),t=hi>lo?(r-lo)/(hi-lo):.5;
   const lat=((t-.5)*1.5+(hash(n.id)-.5)*.5)*(Math.PI/2)*.78,R0=SH(n.d)+(hash(n.id*7+3)-.5)*44;
   return new T.Vector3(R0*Math.cos(lat)*Math.cos(lon),R0*Math.sin(lat),R0*Math.cos(lat)*Math.sin(lon))};
- // strata: each degree of separation is a translucent layer of the globe, cut open towards the viewer so the layers read from any angle
- const BND=d=>d<0?0:d>=maxD?SH(d)+48:(SH(d)+SH(d+1))/2,W=Math.PI*.58,phC=Math.PI-R.orb.th,ph0=phC+W/2,phL=2*Math.PI-W;
- const cIn=new T.Color(0xd6e6f5),cOut=new T.Color(0x3d6c9c);
- const strata=new T.Group();strata.renderOrder=-1;G.add(strata);
- d3.range(0,maxD+1).forEach(d=>{const r0=BND(d-1),r1=BND(d),k=maxD?d/maxD:0,cc=cIn.clone().lerp(cOut,k);
-  const mk=(geo,op,side)=>{const m=new T.Mesh(geo,new T.MeshBasicMaterial({color:cc,transparent:true,opacity:op,side,depthWrite:false}));m.renderOrder=-2+k;strata.add(m);return m};
-  mk(new T.SphereGeometry(r1,64,40,ph0,phL),.018+.014*k,T.FrontSide); // the layer's outer skin
-  [ph0,ph0+phL].forEach(phi=>{ // the two cut faces show the band between this layer's inner and outer boundary
-   const f=mk(new T.RingGeometry(Math.max(r0,.01),r1,64,1,-Math.PI/2,Math.PI),.05+.07*k,T.DoubleSide);f.rotation.y=Math.PI+phi;
-   const arc=new T.Line(new T.BufferGeometry().setFromPoints(d3.range(49).map(i=>{const t=-Math.PI/2+i/48*Math.PI;return new T.Vector3(r1*Math.cos(t),r1*Math.sin(t),0)})),new T.LineBasicMaterial({color:cc,transparent:true,opacity:.55}));
-   arc.rotation.y=Math.PI+phi;strata.add(arc)});
-  // the layer's rim along the cut and around its equator, drawn 1px
-  const eq=new T.Line(new T.BufferGeometry().setFromPoints(d3.range(97).map(i=>{const a=ph0+i/96*phL;return new T.Vector3(-r1*Math.cos(a),0,r1*Math.sin(a))})),new T.LineBasicMaterial({color:cc,transparent:true,opacity:.35}));strata.add(eq);
+ // strata: each degree of separation is a translucent orb inside the next, lit at its rim and grained like film, so the layers read from any angle
+ const BND=d=>d<0?0:d>=maxD?SH(d)+48:(SH(d)+SH(d+1))/2;
+ const cIn=new T.Color(0xcfe3f6),cOut=new T.Color(0x3a74b8);
+ if(!V3.orbMat)V3.orbMat=(col,rim,fill,core)=>new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.NormalBlending,side:T.FrontSide,
+  uniforms:{col:{value:col},rim:{value:rim},fill:{value:fill},core:{value:core}},
+  vertexShader:'varying vec3 vN;varying vec3 vV;void main(){vec4 mv=modelViewMatrix*vec4(position,1.0);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
+  fragmentShader:'uniform vec3 col;uniform float rim;uniform float fill;uniform float core;varying vec3 vN;varying vec3 vV;'+
+   'float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}'+
+   'void main(){float f=1.0-abs(dot(vN,vV));float a=fill+rim*pow(f,2.6)+core*pow(1.0-f,1.6);float g=h(floor(gl_FragCoord.xy));a*=0.45+1.1*g;gl_FragColor=vec4(col,clamp(a,0.0,1.0));}'});
+ const strata=new T.Group();G.add(strata);
+ // a soft glow at the core, around the centre entity
+ {const m=new T.Mesh(new T.SphereGeometry(BND(0)*.7,48,32),V3.orbMat(new T.Color(0xeaf3fc),.0,0,.42));m.renderOrder=-3;strata.add(m)}
+ d3.range(0,maxD+1).forEach(d=>{const r1=BND(d),k=maxD?d/maxD:0,cc=cIn.clone().lerp(cOut,k);
+  const m=new T.Mesh(new T.SphereGeometry(r1,72,48),V3.orbMat(cc,.55-.08*k,.045+.02*k,0));m.renderOrder=-2+k;strata.add(m);
  });
  // relationships
  const pos=[],col=[];R.links=scene.links.filter(l=>!l.leaving);
@@ -1153,7 +1154,7 @@ function v3Build(){
  // frame the whole stack
  R.orb.tgt.set(0,0,0);R.orb.dist=Math.max(640,BND(maxD)*3.9);R.orb.ph=1.12;V3.place();
  v3Colors();v3Labels();
- $('note').innerHTML=`3D: the centre entity sits at the core and each degree of separation is a layer of the globe, deeper blue further out, cut open so the layers stay readable as you turn. drag to turn, scroll to zoom, arrow keys also turn. select an entity for its card; shift-click pins; double-click recentres.`;
+ $('note').innerHTML=`3D: the centre entity sits at the core and each degree of separation is an orb inside the next, deeper blue further out. drag to turn, scroll to zoom, arrow keys also turn. select an entity for its card; shift-click pins; double-click recentres.`;
 }
 function v3BuildGlobal(){
  if(!v3Init()){$('v3msg').hidden=false;$('v3msg').textContent='The 3D view needs WebGL and could not start in this browser.';return}
