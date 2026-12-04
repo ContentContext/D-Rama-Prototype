@@ -37,7 +37,7 @@ button,input{font:inherit;color:inherit}
 .side h1{font-size:19px;line-height:1.3;font-weight:600;margin:0 0 18px;color:var(--band)}
 .side p{margin:0 0 14px;color:var(--side-ink)}
 .sec{margin:0 0 18px}
-.sec h2{font-size:14px;font-weight:400;color:var(--side-muted);margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid #dfe4ea}
+.sec h2{font-size:14px;font-weight:600;color:var(--side-ink);margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid #dfe4ea}
 .leg{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}
 .leg button{display:flex;align-items:center;gap:9px;background:none;border:0;padding:5px 2px;min-height:32px;cursor:pointer;text-align:left;color:var(--side-ink);border-radius:3px}
 .leg button[aria-pressed=false]{color:#a3afbe;text-decoration:line-through}
@@ -64,17 +64,18 @@ button,input{font:inherit;color:inherit}
 #map{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
 #map:active{cursor:grabbing}
 .ctry{fill:#c9d6e8;font-size:15px;pointer-events:none;transition:opacity .2s}
-.g-link{stroke:#8fa3bf;stroke-opacity:.28;stroke-width:.8;transition:stroke-opacity .2s}
+.g-link{stroke:#8fa3bf;stroke-opacity:.28;stroke-width:1px;vector-effect:non-scaling-stroke;transition:stroke-opacity .2s}
 .hit{stroke:transparent;stroke-width:10;cursor:pointer;fill:none}
 .node{cursor:pointer;transition:opacity .2s}
 .dim .node:not(.on),.dim .g-link:not(.on),.dim .e:not(.on),.dim .ctry{opacity:.2}
 .dim .e:not(.on){stroke:#8a94a3!important}
-.g-link.on{stroke:#fff;stroke-opacity:1!important;stroke-width:1.4}
+.g-link.on{stroke:#fff;stroke-opacity:1!important;stroke-width:1.75px}
 #map g:focus{outline:none}#map g:focus-visible>circle:nth-of-type(2),#map g:focus-visible>circle:first-child{stroke:#ff8c00;stroke-width:2.5}
-.e{fill:none;stroke-width:.8;transition:opacity .2s}
-.e.on{stroke-width:1.6}
+.e{fill:none;stroke-width:1px!important;vector-effect:non-scaling-stroke;transition:opacity .2s}
+.e.on{stroke-width:1.75px!important}
 .tag{font-size:13px}
 .tag rect{fill:var(--map);stroke:#fff}
+#map g.node.lzoff .ic{opacity:.28}
 .ov{pointer-events:none}.lab rect{fill:#283246;fill-opacity:.88}.lab text{fill:#dbe4f0;font-size:12px}.lab.o text{fill:#fff;font-size:13px;font-weight:500}.lab.o rect{stroke:#6f89aa;stroke-width:1}.lab.hid{display:none}.dim .lab{opacity:.35!important}
 .tag text{fill:#fff}
 .panels{position:absolute;left:16px;top:16px;bottom:52px;width:min(248px,44%);z-index:6;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;display:flex;flex-direction:column}
@@ -106,6 +107,9 @@ button,input{font:inherit;color:inherit}
 .box{display:inline-block;border:1px solid #fff;padding:0 6px;background:var(--map);font-variant-numeric:tabular-nums}
 .tools{position:absolute;right:28px;top:28px;display:flex;flex-direction:column;gap:12px;z-index:9}
 .tools button{width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#27303e;box-shadow:0 4px 12px #0006;cursor:pointer;display:grid;place-items:center}
+.tools button{position:relative}
+.tools button::after{content:attr(aria-label);position:absolute;right:54px;top:50%;transform:translate(6px,-50%);background:#fff;color:#27303e;font-size:13px;white-space:nowrap;padding:4px 10px;border-radius:4px;box-shadow:0 3px 10px #0005;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s}
+.tools button:hover::after,.tools button:focus-visible::after{opacity:1;transform:translate(0,-50%)}
 .tools button[aria-pressed=true]{background:#fff;box-shadow:0 0 0 3px var(--accent),0 4px 12px #0006}
 .key{position:absolute;right:84px;top:28px;width:236px;max-height:calc(100% - 100px);overflow:auto;background:var(--strip);box-shadow:0 6px 18px #0006;z-index:9;padding:12px 14px 10px;font-size:13px}
 .key h4{margin:8px 0 4px;font-weight:400;color:var(--muted);font-size:12px}.key h4:first-of-type{margin-top:0}
@@ -176,6 +180,11 @@ button,input{font:inherit;color:inherit}
 .ixt th{text-align:left;color:var(--muted);font-weight:400;border-bottom:1px solid var(--line);padding:0;position:sticky;top:-22px;background:var(--map);z-index:1}
 .ixt th button{background:none;border:0;color:inherit;font:inherit;padding:8px 8px;cursor:pointer;width:100%;text-align:inherit;min-height:36px}
 .ixt th.n,.ixt td.n{text-align:right}
+.thw{display:inline-flex;align-items:center;gap:2px}.ixt th.n .thw{justify-content:flex-end;width:100%}
+.ixt th{vertical-align:top}.ixt th:not(:has(button)){padding:8px 8px}
+.info{position:relative;display:inline-grid;place-items:center;width:15px;height:15px;border:1px solid #6f89aa;border-radius:50%;font-size:10px;font-style:italic;color:#c9d6e8;cursor:help;flex:none;margin-right:6px}
+.info::after{content:attr(data-tip);position:absolute;top:22px;right:-8px;width:220px;white-space:normal;text-align:left;background:#fff;color:#27303e;font-style:normal;font-size:12px;line-height:1.35;padding:6px 9px;border-radius:4px;box-shadow:0 3px 10px #0005;opacity:0;pointer-events:none;transition:opacity .15s;z-index:3}
+.info:hover::after,.info:focus-visible::after{opacity:1}
 .ixt td{border-bottom:1px solid var(--line);padding:6px 8px;font-variant-numeric:tabular-nums}
 .ixt tbody tr{cursor:pointer}.ixt tbody tr:hover,.ixt tbody tr:focus-visible{background:#ffffff0c;outline:none}
 .ixn{display:inline-flex;gap:7px;align-items:baseline}.ixn svg{flex:none;transform:translateY(2px)}
@@ -196,7 +205,8 @@ td.na{color:#5d6b80}
 @media(max-width:860px){.idx{padding:16px 64px 40px 12px}.ixf input{width:100%}}
 .tbl{position:absolute;inset:0;overflow:auto;padding:28px 88px 60px 44px;z-index:7;background:var(--map)}
 .tbl table{border-collapse:collapse;width:100%;font-size:14px}
-.tbl th{text-align:left;color:var(--muted);font-weight:400;border-bottom:1px solid var(--line);padding:8px 10px;position:sticky;top:-28px;background:var(--map)}
+.tbl th{text-align:left;color:var(--muted);font-weight:400;border-bottom:1px solid var(--line);padding:8px 10px;position:sticky;top:-28px;background:var(--map);vertical-align:top;white-space:nowrap;z-index:1}
+.tbl th.n{text-align:right}.rt td{white-space:nowrap}.rt td:nth-child(-n+2){white-space:normal;min-width:150px}.rt td b{font-weight:500}.tbl .na{color:#5d6b80}
 .tbl td{border-bottom:1px solid var(--line);padding:7px 10px;vertical-align:top}
 .tbl td.n{text-align:right;font-variant-numeric:tabular-nums}
 .dot{display:inline-block;width:10px;height:10px;margin-right:7px;vertical-align:-1px}
@@ -244,13 +254,13 @@ td.na{color:#5d6b80}
  <main class="main" id="main">
   <svg id="map" role="img" aria-label="network map"></svg>
   <div class="panels" id="panels" aria-live="polite"></div>
-  <div class="tools">
-   <button id="home" title="global view" aria-label="back to global view"><svg width="22" height="22" viewBox="-9 -9 18 18" fill="#27303e"><use href="#s-conglomerate"/></svg></button>
-   <button id="v3Btn" title="view in 3D" aria-label="view in 3D" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#27303e" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M11 3l7 4v8l-7 4-7-4V7z"/><path d="M4 7l7 4 7-4M11 11v8"/></svg></button>
-   <button id="ixBtn" title="index of all entities" aria-label="index of all entities" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#27303e" stroke-width="1.6" aria-hidden="true"><path d="M4 6h3M4 11h3M4 16h3M9 6h9M9 11h6M9 16h8"/></svg></button>
-   <button id="keyBtn" title="show colour key" aria-label="show colour key" aria-expanded="false" aria-controls="key"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke-width="2" aria-hidden="true"><path d="M3 6h16" stroke="#ff5c75"/><path d="M3 11h16" stroke="#007efc"/><path d="M3 16h16" stroke="#ff8c00"/></svg></button>
-   <button id="tableBtn" title="view as table" aria-label="view as table" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#27303e" stroke-width="1.8"><path d="M2 4h16M2 10h16M2 16h16M7 2v16"/></svg></button>
-  </div>
+  <nav class="tools" aria-label="views">
+   <button id="keyBtn" aria-label="legend" aria-expanded="false" aria-controls="key"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke-width="2" aria-hidden="true"><path d="M3 6h16" stroke="#ff5c75"/><path d="M3 11h16" stroke="#007efc"/><path d="M3 16h16" stroke="#ff8c00"/></svg></button>
+   <button id="home" aria-label="conglomerate view"><svg width="22" height="22" viewBox="-9 -9 18 18" fill="#27303e"><use href="#s-conglomerate"/></svg></button>
+   <button id="v3Btn" aria-label="view in 3D" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#27303e" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M11 3l7 4v8l-7 4-7-4V7z"/><path d="M4 7l7 4 7-4M11 11v8"/></svg></button>
+   <button id="tableBtn" aria-label="table view" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#27303e" stroke-width="1.5" aria-hidden="true"><rect x="3.5" y="4.5" width="15" height="13" rx="1.5"/><rect x="3.5" y="4.5" width="15" height="3.5" rx="1.5" fill="#27303e"/><path d="M3.5 11.5h15M3.5 14.5h15M9 8v9.5"/></svg></button>
+   <button id="ixBtn" aria-label="index view" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#27303e" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="4.5" cy="6" r="1.1" fill="#27303e" stroke="none"/><circle cx="4.5" cy="11" r="1.1" fill="#27303e" stroke="none"/><circle cx="4.5" cy="16" r="1.1" fill="#27303e" stroke="none"/><path d="M8 6h10M8 11h7M8 16h4"/></svg></button>
+  </nav>
   <div class="rkey" id="rkey" hidden role="group" aria-label="degree rings"></div>
   <div class="key" id="key" hidden role="region" aria-label="colour key"></div>
   <div class="v3" id="v3" hidden tabindex="0" role="application" aria-label="3D network: drag or use arrow keys to turn, plus and minus to zoom"><canvas id="v3c"></canvas><div id="v3labels" class="v3l"></div><p id="v3msg" class="imuted" hidden></p></div>
@@ -312,7 +322,7 @@ function init(d){
  try{if(localStorage.getItem('dr-key')==='1')toggleKey(true)}catch(e){}
  $('keyBtn').onclick=()=>toggleKey();
  $('v3Btn').onclick=()=>toggle3d();$('ixBtn').onclick=()=>toggleIndex();
- $('tableBtn').onclick=()=>{if(V3.on)toggle3d(false);if(IX.on)toggleIndex(false);st.table=!st.table;const b=$('tableBtn');b.setAttribute('aria-pressed',st.table);b.title=b.ariaLabel=st.table?'back to map view':'view as table';b.innerHTML=st.table?MAPI:TBLI;renderTable()};
+ $('tableBtn').onclick=()=>{if(V3.on)toggle3d(false);if(IX.on)toggleIndex(false);st.table=!st.table;const b=$('tableBtn');b.setAttribute('aria-pressed',st.table);b.setAttribute('aria-label',st.table?'back to the map':'table view');b.innerHTML=st.table?MAPI:TBLI;renderTable()};
  addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('inv').hidden)closeInvestigate();else if(IX.on)toggleIndex(false);else clearSel()}});
  addEventListener('hashchange',route);route();
 }
@@ -338,7 +348,7 @@ function sidebar(){
  <div class="sec"><h2>source</h2><div class="leg">${Object.keys(SRC).map(k=>legBtn('src',k,line('#33445c',SRC[k],1.2),k)).join('')}</div></div>
  <p style="font-size:13px;color:var(--side-muted)">select an item to show or hide it.</p>
  <div class="sec"><h2>threads</h2><p style="font-size:13px;margin:0">shift-click entities (or use the + on a card) to pin them into a thread, then investigate how they connect.</p></div>`;
- s.innerHTML='<div id="lensbar" class="lensbar" hidden></div>'+(st.view==='global'?intro:filt)+lensPanel()+`<p class="foot">Prototype. Every entity and relationship here is fictional, generated with seed ${D.meta.seed} on ${new Date(D.meta.generated).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}. Design after the Datarama mapping tool assets pack (2016).</p>`;
+ s.innerHTML='<div id="lensbar" class="lensbar" hidden></div>'+lensPanel()+(st.view==='global'?intro:filt)+`<p class="foot">Prototype. Every entity and relationship here is fictional, generated with seed ${D.meta.seed} on ${new Date(D.meta.generated).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}. Design after the Datarama mapping tool assets pack (2016).</p>`;
  bindLens();lensChip();
  s.querySelectorAll('.leg button').forEach(b=>b.onclick=()=>{const set=st[b.dataset.k],v=b.dataset.v;set.has(v)?set.delete(v):set.add(v);b.setAttribute('aria-pressed',set.has(v));st.sel=null;render();renderTable()});
  const dg=$('deg');if(dg)dg.oninput=()=>{st.deg=+dg.value;$('dego').textContent=st.deg;st.sel=null;render();renderTable()};
@@ -375,7 +385,7 @@ function facts(e){
 /* ---------- map: motion engine ----------
    Murmuration entrance at slow speed, then a near-still map with a faint drift.
    Focus (hover, tap, selection) locks the focused entity and stills the whole map. */
-const MAPI='<svg width="22" height="22" viewBox="-9 -9 18 18" fill="none" stroke="#27303e" stroke-width="1.3"><circle cx="0" cy="0" r="2.2" fill="#27303e"/><circle cx="-5.5" cy="-4" r="1.6"/><circle cx="5.5" cy="-3" r="1.6"/><circle cx="-1" cy="6" r="1.6"/><path d="M-1.7-1.3L-4.2-3M1.9-.8L4.1-2.3M-.4 2.1L-.8 4.4"/></svg>',TBLI='<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#27303e" stroke-width="1.8"><path d="M2 4h16M2 10h16M2 16h16M7 2v16"/></svg>';
+const MAPI='<svg width="22" height="22" viewBox="-9 -9 18 18" fill="none" stroke="#27303e" stroke-width="1.3"><circle cx="0" cy="0" r="2.2" fill="#27303e"/><circle cx="-5.5" cy="-4" r="1.6"/><circle cx="5.5" cy="-3" r="1.6"/><circle cx="-1" cy="6" r="1.6"/><path d="M-1.7-1.3L-4.2-3M1.9-.8L4.1-2.3M-.4 2.1L-.8 4.4"/></svg>',TBLI='<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#27303e" stroke-width="1.5" aria-hidden="true"><rect x="3.5" y="4.5" width="15" height="13" rx="1.5"/><rect x="3.5" y="4.5" width="15" height="3.5" rx="1.5" fill="#27303e"/><path d="M3.5 11.5h15M3.5 14.5h15M9 8v9.5"/></svg>';
 const MOTION={speed:.56,drift:.9,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches};
 const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t,eBack=d3.easeBackOut.overshoot(1.4);
 let scene=null,loopT=null,clock={t:0,real:0,last:null},still=0;
@@ -393,6 +403,7 @@ function render(resize){
  if(!scene||scene.kind!==st.view||st.view==='global'){root.selectAll('*').remove();ov.selectAll('*').remove();scene=null;svg.node().classList.remove('dim')}
  st.view==='global'?drawGlobal(W,H,resize):drawDetail(W,H);
  if(V3.on)v3Build();
+ if(st.lens)setTimeout(lensDim,60);
  startLoop();
 }
 function tagAt(g,x,y,text,cls='tag'){
@@ -1080,18 +1091,23 @@ function v3Build(){
  const R=V3.r,T=R.T,sc=R.sc;R.global=false;R.anchors=[];
  if(R.groups)sc.remove(R.groups);
  const G=new T.Group();R.groups=G;sc.add(G);R.meshes=[];
- const o=scene.byId.get(st.origin),c=o?o.fin:{x:0,y:0},LAY=72;
- const P=n=>new T.Vector3(n.fin.x-c.x,-n.d*LAY,n.fin.y-c.y);
- // degree plates: a faint disc at each level, its rim a little brighter
- (scene.RG?scene.RG.list:[]).filter(r=>r.opT>0).forEach(r=>{
-  const disc=new T.Mesh(new T.CircleGeometry(r.R,96),new T.MeshBasicMaterial({color:0x9cc3e6,transparent:true,opacity:.045,side:T.DoubleSide,depthWrite:false}));
-  disc.rotation.x=-Math.PI/2;disc.position.y=-r.d*LAY;G.add(disc);
-  const rimG=new T.BufferGeometry().setFromPoints(d3.range(97).map(i=>new T.Vector3(r.R*Math.cos(i/96*2*Math.PI),-r.d*LAY,r.R*Math.sin(i/96*2*Math.PI))));
-  G.add(new T.Line(rimG,new T.LineBasicMaterial({color:0x9cc3e6,transparent:true,opacity:.28})));
- });
- // a thin axis down through the origin ties the plates together
- const ax=new T.BufferGeometry().setFromPoints([new T.Vector3(0,0,0),new T.Vector3(0,-(d3.max(scene.nodes,n=>n.d)||1)*LAY,0)]);
- {const axl=new T.Line(ax,new T.LineDashedMaterial({color:0x6f89aa,dashSize:6,gapSize:6,transparent:true,opacity:.6}));axl.computeLineDistances();G.add(axl)}
+ const o=scene.byId.get(st.origin),c=o?o.fin:{x:0,y:0};
+ // a globe: the centre entity at the core, each degree of separation a shell around it, like layers of an atmosphere
+ const maxD=d3.max(scene.nodes,n=>n.d)||1,SH=d=>d?70+d*95:0;
+ const band=new Map();scene.nodes.forEach(n=>{const r=Math.hypot(n.fin.x-c.x,n.fin.y-c.y);const b=band.get(n.d)||[1e9,0];band.set(n.d,[Math.min(b[0],r),Math.max(b[1],r)])});
+ const hash=id=>{const x=Math.sin(id*12.9898)*43758.5453;return x-Math.floor(x)};
+ const P=n=>{if(!n.d)return new T.Vector3(0,0,0);
+  const lon=Math.atan2(n.fin.y-c.y,n.fin.x-c.x),r=Math.hypot(n.fin.x-c.x,n.fin.y-c.y),[lo,hi]=band.get(n.d),t=hi>lo?(r-lo)/(hi-lo):.5;
+  const lat=((t-.5)*1.5+(hash(n.id)-.5)*.5)*(Math.PI/2)*.78,R0=SH(n.d);
+  return new T.Vector3(R0*Math.cos(lat)*Math.cos(lon),R0*Math.sin(lat),R0*Math.cos(lat)*Math.sin(lon))};
+ // shells: a very faint fill, plus a soft glow that gathers at each shell's edge
+ if(!V3.glowTex){const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d'),gr=g.createRadialGradient(128,128,0,128,128,128);
+  gr.addColorStop(0,'rgba(156,195,230,0)');gr.addColorStop(.82,'rgba(156,195,230,0)');gr.addColorStop(.925,'rgba(156,195,230,.55)');gr.addColorStop(.95,'rgba(190,215,240,.75)');gr.addColorStop(1,'rgba(156,195,230,0)');
+  g.fillStyle=gr;g.fillRect(0,0,256,256);V3.glowTex=new T.CanvasTexture(cv)}
+ d3.range(1,maxD+1).forEach(d=>{const R0=SH(d);
+  G.add(new T.Mesh(new T.SphereGeometry(R0,48,32),new T.MeshBasicMaterial({color:0x9cc3e6,transparent:true,opacity:.035,side:T.BackSide,depthWrite:false})));
+  const sp=new T.Sprite(new T.SpriteMaterial({map:V3.glowTex,transparent:true,opacity:.42-.06*d,depthWrite:false}));sp.scale.setScalar(R0*2/0.95);G.add(sp);
+  const eq=new T.Line(new T.BufferGeometry().setFromPoints(d3.range(97).map(i=>new T.Vector3(R0*Math.cos(i/96*2*Math.PI),0,R0*Math.sin(i/96*2*Math.PI)))),new T.LineBasicMaterial({color:0x9cc3e6,transparent:true,opacity:.14}));G.add(eq)});
  // relationships
  const pos=[],col=[];R.links=scene.links.filter(l=>!l.leaving);
  R.links.forEach(l=>{const a=P(l.s),b=P(l.t);pos.push(a.x,a.y,a.z,b.x,b.y,b.z);const cc=new T.Color(l.col??REL_HEX[l.r.t]);col.push(cc.r,cc.g,cc.b,cc.r,cc.g,cc.b)});
@@ -1114,10 +1130,9 @@ function v3Build(){
  R.t0=performance.now();
  v3Marks();
  // frame the whole stack
- const rad=d3.max(scene.RG?scene.RG.list:[{R:200}],r=>r.R)||200,depth=(d3.max(scene.nodes,n=>n.d)||1)*LAY;
- R.orb.tgt.set(0,-depth/2,0);R.orb.dist=Math.max(420,rad*2.5+depth);V3.place();
+ R.orb.tgt.set(0,0,0);R.orb.dist=Math.max(520,SH(maxD)*3.1);R.orb.ph=1.15;V3.place();
  v3Colors();v3Labels();
- $('note').innerHTML=`3D: each plate is one degree of separation, the centre on top. drag to turn, scroll to zoom, arrow keys also turn. select an entity for its card; shift-click pins; double-click recentres.`;
+ $('note').innerHTML=`3D: the centre entity sits at the core and each degree of separation is a shell around it. drag to turn, scroll to zoom, arrow keys also turn. select an entity for its card; shift-click pins; double-click recentres.`;
 }
 function v3BuildGlobal(){
  if(!v3Init()){$('v3msg').hidden=false;$('v3msg').textContent='The 3D view needs WebGL and could not start in this browser.';return}
@@ -1167,7 +1182,8 @@ function v3Colors(){ // hover dims everything not touching the hovered entity
  R.links.forEach((l,i)=>{const on=!h||l.s===h||l.t===h,c=on?new T.Color(l.col??REL_HEX[l.r.t]):dim;col.setXYZ(2*i,c.r,c.g,c.b);col.setXYZ(2*i+1,c.r,c.g,c.b)});
  col.needsUpdate=true;R.lineMat.opacity=h?.9:.7;
  const near=new Set();if(h)R.links.forEach(l=>{if(l.s===h)near.add(l.t);if(l.t===h)near.add(l.s)});
- R.meshes.forEach(m=>{const n=m.userData.n,on=!h||n===h||near.has(n);m.material.color.setHex(on?0xf2f6fb:0x5d6b80);m.material.emissive&&m.material.emissive.setHex(n===h?0x334455:0)});
+ const lty=st.lens&&st.lens.index.types.length&&!R.global?new Set(st.lens.index.types):null;
+ R.meshes.forEach(m=>{const n=m.userData.n,on=(!h||n===h||near.has(n))&&!(lty&&!lty.has(n.e.t));m.material.color.setHex(on?0xf2f6fb:0x5d6b80);m.material.emissive&&m.material.emissive.setHex(n===h?0x334455:0)});
  V3.dirty=true;
 }
 function v3Labels(){
@@ -1206,7 +1222,7 @@ function v3Frame(){
 }
 function toggle3d(force){
  const on=force??!V3.on;
- V3.on=on;$('v3').hidden=!on;const b=$('v3Btn');b.setAttribute('aria-pressed',on);b.title=b.ariaLabel=on?'back to the flat map':'view in 3D';
+ V3.on=on;$('v3').hidden=!on;const b=$('v3Btn');b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'back to the flat map':'3D view');
  if(on){st.table=false;$('tableBtn').setAttribute('aria-pressed','false');renderTable();v3Build();$('v3').focus()}
  else{delete $('note').dataset.base;scene&&scene.showThread&&st.pins.length?scene.showThread():st._hl&&st._hl(st.sel||null)}
 }
@@ -1216,9 +1232,9 @@ const IX={on:false,M:null,sort:'conn',desc:true,q:'',types:new Set(),country:'',
 const IX_COLS=[
  {k:'conn',l:'connections',t:'all relationships recorded',n:1},
  {k:'own',l:'owns',t:'companies it holds or controls directly',n:1},
- {k:'layers',l:'layers above',t:'ownership steps up to the nearest owner that nobody else owns (10 = 10 or more)',n:1},
+ {k:'layers',l:'ownership levels',t:'ownership steps up to the nearest owner that nobody else owns (10 = 10 or more)',n:1},
  {k:'roles',l:'roles',t:'board and professional roles (people) or people in roles (organisations)',n:1},
- {k:'pol',l:'to politics',t:'steps to the nearest political role; 0 holds one itself',n:1,asc:true},
+ {k:'pol',l:'political links',t:'steps to the nearest political role: 0 holds one itself, 1 is directly linked to someone who does',n:1,asc:true},
  {k:'lit',l:'lawsuits',t:'lawsuits recorded',n:1},
  {k:'weak',l:'weak links',t:'share of its links from unconfirmed or leaked sources',n:1,pct:1},
  {k:'nets',l:'networks',t:'different conglomerate networks it is linked into',n:1},
@@ -1280,7 +1296,7 @@ function renderIndex(){
  if(!IX.on||!D)return;
  const cols=IX_COLS.filter(c=>(IX.cols||IX_DEFAULT).includes(c.k)),rows=ixRows(),shown=rows.slice(0,IX.shown);
  const types=[...ENT,...GRP],countries=[...new Set(E.map(e=>e.c))].sort(),nets=E.filter(e=>e.t==='conglomerate').sort((a,b)=>a.name.localeCompare(b.name));
- const th=(k,l,t,n)=>`<th class="${n?'n':''}" aria-sort="${IX.sort===k?(IX.desc?'descending':'ascending'):'none'}"><button data-sort="${k}" title="${esc(t||'')}">${esc(l)}${IX.sort===k?(IX.desc?' ↓':' ↑'):''}</button></th>`;
+ const th=(k,l,t,n)=>`<th class="${n?'n':''}" aria-sort="${IX.sort===k?(IX.desc?'descending':'ascending'):'none'}"><span class="thw"><button data-sort="${k}">${esc(l)}${IX.sort===k?(IX.desc?' ↓':' ↑'):''}</button>${t?`<span class="info" tabindex="0" role="note" aria-label="${esc(t)}" data-tip="${esc(t)}">i</span>`:''}</span></th>`;
  $('idx').innerHTML=`
  <div class="ixhead"><div><h2>index</h2><p class="imuted">${nf.format(rows.length)} of ${nf.format(E.length)} entities${IX.lensNote?` · lens: ${esc(IX.lensNote)}`:''}. Select a row to open its network.</p></div></div>
  <div class="ixf" role="group" aria-label="filters">
@@ -1310,7 +1326,7 @@ function renderIndex(){
  I.querySelectorAll('tbody tr').forEach(tr=>{const open=()=>{toggleIndex(false);go(+tr.dataset.id)};tr.onclick=open;tr.onkeydown=e=>{if(e.key==='Enter')open()}});
 }
 function toggleIndex(force){
- IX.on=force??!IX.on;$('idx').hidden=!IX.on;const b=$('ixBtn');b.setAttribute('aria-pressed',IX.on);b.title=b.ariaLabel=IX.on?'back to the map':'index of all entities';
+ IX.on=force??!IX.on;$('idx').hidden=!IX.on;const b=$('ixBtn');b.setAttribute('aria-pressed',IX.on);b.setAttribute('aria-label',IX.on?'back to the map':'index view');
  $('rkey').hidden=IX.on||!!st.table||st.view!=='detail';$('counts').hidden=IX.on||!!st.table;
  if(IX.on){if(V3.on)toggle3d(false);if(st.table){st.table=false;$('tableBtn').setAttribute('aria-pressed','false');renderTable()}renderIndex();$('idx').scrollTop=0}
 }
@@ -1353,11 +1369,18 @@ function applyLens(raw){
  st.deg=L.network.deg;if(L.network.rel.length)st.rel=new Set(L.network.rel);if(L.network.src.length)st.src=new Set(L.network.src);
  sidebar();
  if(st.view==='detail')render();
- if(L.view==='index')toggleIndex(true);
- else{if(IX.on)toggleIndex(false);if(L.view==='3d'&&st.view==='detail')toggle3d(true)}
+ if(st.view==='detail')IX.scope='net';
+ if(IX.on)renderIndex();
+ if(L.view==='3d'&&!V3.on)toggle3d(true);
+ lensDim();
  lensChip();$('side').scrollTop=0;
 }
-function clearLens(){st.lens=null;IX.cols=null;IX.types.clear();IX.flags.clear();IX.lensNote='';IX.sort='conn';IX.desc=true;st.rel=new Set(REL);st.src=new Set(Object.keys(SRC));st.deg=2;sidebar();if(st.view==='detail')render();if(IX.on)renderIndex();lensChip()}
+function clearLens(){st.lens=null;setTimeout(lensDim,0);IX.cols=null;IX.types.clear();IX.flags.clear();IX.lensNote='';IX.sort='conn';IX.desc=true;st.rel=new Set(REL);st.src=new Set(Object.keys(SRC));st.deg=2;sidebar();if(st.view==='detail')render();if(IX.on)renderIndex();lensChip()}
+function lensDim(){ // a lens fades entity types it does not focus on, on the map and in 3D
+ const ty=st.lens&&st.lens.index.types.length?new Set(st.lens.index.types):null;
+ d3.selectAll('#map g.node').classed('lzoff',n=>!!(ty&&n&&n.e&&!ty.has(n.e.t)));
+ if(V3.on&&V3.r)v3Colors();
+}
 function lensChip(){
  const el=$('lensbar');const L=st.lens;
  if(!L){el.hidden=true;return}
@@ -1365,7 +1388,7 @@ function lensChip(){
  el.innerHTML=`<div><b>lens · ${esc(L.name)}</b>${L.composed?' <span class="lzc">composed by Claude</span>':''}<p>${esc(L.purpose)}</p>${L.why?`<p class="imuted">${esc(L.why)}</p>`:''}
  <p class="imuted">shows ${L.network.rel.length?L.network.rel.join(', '):'all relationships'} at ${L.network.deg} ${L.network.deg===1?'degree':'degrees'}${L.network.src.length&&L.network.src.length<4?`, ${L.network.src.join(' and ')} sources only`:''}; the index sorts by ${esc((IX_COLS.find(c=>c.k===L.index.sort)||{l:'name'}).l)}${L.first.length?`; investigate puts ${L.first.slice(0,3).join(', ')} first`:''}.</p>
  ${L.questions.length?`<ul>${L.questions.map(q=>`<li>${esc(q)}</li>`).join('')}</ul>`:''}</div>
- <div class="lzact"><button class="tbtn" id="lzIdx">index</button><button class="tbtn" id="lzX">remove lens</button></div>`;
+ <p class="imuted">${st.view==='detail'?'filtering the open network: other entity types are faded, and the index is limited to this network.':'open a network to filter it through this lens.'}</p><div class="lzact"><button class="tbtn" id="lzIdx">open index</button><button class="tbtn" id="lzX">remove lens</button></div>`;
  $('lzX').onclick=clearLens;$('lzIdx').onclick=()=>toggleIndex(true);
 }
 function lensPanel(){ // the sidebar block
@@ -1425,7 +1448,7 @@ function buildKey(){
 }
 function toggleKey(force){
  const k=$('key'),open=force??k.hidden;k.hidden=!open;
- const b=$('keyBtn');b.setAttribute('aria-expanded',open);b.setAttribute('aria-pressed',open);b.title=b.ariaLabel=open?'hide colour key':'show colour key';
+ const b=$('keyBtn');b.setAttribute('aria-expanded',open);b.setAttribute('aria-pressed',open);b.setAttribute('aria-label',open?'hide legend':'legend');
  try{localStorage.setItem('dr-key',open?'1':'0')}catch(e){}
 }
 
@@ -1486,7 +1509,8 @@ function renderTable(){
  const t=$('tbl');t.hidden=!st.table;$('counts').hidden=$('note').hidden=st.table;$('rkey').hidden=st.table||st.view!=='detail';if(!st.table||!D)return;
  if(st.view==='global'){
   const rows=[...netLinks].sort((x,y)=>y.n-x.n);const cn=n=>E.find(e=>e.t==='conglomerate'&&e.net===n);
-  t.innerHTML=`<table><caption class="lbl" style="text-align:left;padding-bottom:10px">relationships between conglomerate networks</caption><thead><tr><th>network</th><th>network</th><th class="n">relationships</th><th>by type</th></tr></thead><tbody>${rows.map(d=>`<tr><td>${esc(cn(d.a).name)}</td><td>${esc(cn(d.b).name)}</td><td class="n">${nf.format(d.n)}</td><td>${Object.entries(d.by).map(([k,v])=>`<span style="white-space:nowrap;margin-right:14px"><span class="dot" style="background:var(--${k})"></span>${k} ${v}</span>`).join(' ')}</td></tr>`).join('')}</tbody></table>`;
+  const types=REL.filter(k=>rows.some(d=>d.by[k]));
+  t.innerHTML=`<p class="lbl" style="margin:0 0 10px">relationships between conglomerate networks · ${rows.length} pairs</p><table class="rt"><thead><tr><th>network</th><th>network</th><th class="n">total</th>${types.map(k=>`<th class="n"><span class="dot" style="background:var(--${k})"></span>${k}</th>`).join('')}</tr></thead><tbody>${rows.map(d=>`<tr><td>${esc(cn(d.a).name)}</td><td>${esc(cn(d.b).name)}</td><td class="n"><b>${nf.format(d.n)}</b></td>${types.map(k=>`<td class="n">${d.by[k]?nf.format(d.by[k]):'<span class="na">–</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
  }else{
   const rows=[...cur.edges].sort((x,y)=>Math.max(cur.B.dist.get(x.a),cur.B.dist.get(x.b))-Math.max(cur.B.dist.get(y.a),cur.B.dist.get(y.b)));
   t.innerHTML=`<table><caption class="lbl" style="text-align:left;padding-bottom:10px">${nf.format(rows.length)} relationships shown on the map</caption><thead><tr><th>from</th><th>relationship</th><th>to</th><th>detail</th><th>source</th><th class="n">degree</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(E[r.a].name)}</td><td><span class="dot" style="background:var(--${r.t})"></span>${esc(r.l)}</td><td>${esc(E[r.b].name)}</td><td>${esc(r.det)}</td><td>${esc(r.src)}</td><td class="n">${Math.max(cur.B.dist.get(r.a),cur.B.dist.get(r.b))}</td></tr>`).join('')}</tbody></table>`;
