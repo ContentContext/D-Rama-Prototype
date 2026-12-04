@@ -292,6 +292,7 @@ td.na{color:#5d6b80}
 const REL=['personal','professional','shareholder','subsidiary','political','commercial','litigation'];
 const ENT=['company','individual','conglomerate','family'], GRP=['organisation','government'];
 const SRC={official:'',leaked:'1 2.5',media:'7 2 1.5 2',unconfirmed:'4 3'};
+const cap=s=>String(s).replace(/^[a-z]/,c=>c.toUpperCase());
 const NAMES={company:'company',individual:'individual',conglomerate:'conglomerate',family:'family group',organisation:'organisation',government:'government'};
 const PLUR={conglomerate:'conglomerates',company:'companies',family:'family groups',individual:'individuals',government:'government',organisation:'organisations'};
 const CAP=300, ECAP=1200;
@@ -1318,7 +1319,7 @@ function renderIndex(){
  const types=[...ENT,...GRP],countries=[...new Set(E.map(e=>e.c))].sort(),nets=E.filter(e=>e.t==='conglomerate').sort((a,b)=>a.name.localeCompare(b.name));
  const th=(k,l,t,n)=>`<th class="${n?'n':''}" aria-sort="${IX.sort===k?(IX.desc?'descending':'ascending'):'none'}"><span class="thw"><button data-sort="${k}">${esc(l)}${IX.sort===k?(IX.desc?' ↓':' ↑'):''}</button>${t?`<span class="info" tabindex="0" role="note" aria-label="${esc(t)}" data-tip="${esc(t)}">i</span>`:''}</span></th>`;
  $('idx').innerHTML=`
- <div class="ixhead"><div><h2>index</h2><p class="imuted">${nf.format(rows.length)} of ${nf.format(E.length)} entities${IX.lensNote?` · lens: ${esc(IX.lensNote)}`:''}. Select a row to open its network.</p></div></div>
+ <div class="ixhead"><div><h2>index</h2><p class="imuted">${nf.format(rows.length)} of ${nf.format(E.length)} entities${IX.lensNote?` · Lens: ${esc(cap(IX.lensNote))}`:''}. Select a row to open its network.</p></div></div>
  <div class="ixf" role="group" aria-label="filters">
   <input id="ixq" type="search" placeholder="filter by name" value="${esc(IX.q)}" aria-label="filter by name">
   <span class="ixchips">${types.map(t=>`<button data-type="${t}" aria-pressed="${IX.types.has(t)}">${icon(t,'currentColor',13)}${NAMES[t]}</button>`).join('')}</span>
@@ -1406,7 +1407,7 @@ function lensChip(){
  const x=$('lzX');if(x)x.onclick=e=>{e.preventDefault();e.stopPropagation();clearLens()};
  if(!L){el.hidden=true;el.innerHTML='';return}
  el.hidden=false;
- el.innerHTML=`<details class="lensbar" ${st.closed.has('lensdef')?'':'open'}><summary>lens · ${esc(L.name)}${L.composed?' <span class="lzc">composed by Claude</span>':''}<span class="chev" aria-hidden="true"></span></summary>
+ el.innerHTML=`<details class="lensbar" ${st.closed.has('lensdef')?'':'open'}><summary>Lens: ${esc(cap(L.name))}${L.composed?' <span class="lzc">composed by Claude</span>':''}<span class="chev" aria-hidden="true"></span></summary>
  <p>${esc(L.purpose)}</p>${L.why?`<p class="imuted">${esc(L.why)}</p>`:''}
  <p class="imuted">shows ${L.network.rel.length?L.network.rel.join(', '):'all relationships'} at ${L.network.deg} ${L.network.deg===1?'degree':'degrees'}${L.network.src.length&&L.network.src.length<4?`, ${L.network.src.join(' and ')} sources only`:''}; the index sorts by ${esc((IX_COLS.find(c=>c.k===L.index.sort)||{l:'name'}).l)}${L.first.length?`; investigate puts ${L.first.slice(0,3).join(', ')} first`:''}.</p>
  ${L.questions.length?`<ul>${L.questions.map(q=>`<li>${esc(q)}</li>`).join('')}</ul>`:''}
@@ -1559,6 +1560,30 @@ function bindSearch(){
  q.onblur=()=>setTimeout(close,100);
 }
 }
+
+/* sentence case, everywhere: every label, heading, button, cell and line of copy starts with a capital,
+   the way country names do on the map. Applied to the rendered page, so text written anywhere in the code follows it. */
+(()=>{
+ const SKIP=new Set(['SCRIPT','STYLE','TEXTAREA','INPUT','CODE','PRE']),ATTR=['aria-label','placeholder','title'];
+ const up=s=>s.replace(/^(\s*["“‘(]?)([a-z])/,(m,a,b)=>a+b.toUpperCase());
+ const inl=el=>{if(el.namespaceURI==='http://www.w3.org/2000/svg')return el.tagName!=='text';if(el.tagName==='LABEL'||el.tagName==='SUMMARY')return false;const d=getComputedStyle(el).display;return d==='inline'||d==='contents'};
+ const box=n=>{let el=n.parentElement;while(el&&el!==document.body&&inl(el))el=el.parentElement;return el};
+ const first=c=>{const w=document.createTreeWalker(c,NodeFilter.SHOW_TEXT,{acceptNode:t=>/\S/.test(t.data)&&!(t.parentElement&&t.parentElement.closest('textarea,script,style'))?1:3});return w.nextNode()};
+ const mid=t=>{const v=t.data.replace(/([a-z0-9)”’]\. )([a-z])/g,(m,a,b)=>a+b.toUpperCase());if(v!==t.data)t.data=v};
+ const fixText=t=>{if(!t.parentElement||SKIP.has(t.parentElement.tagName))return;if(/[a-z0-9)”’]\. [a-z]/.test(t.data))mid(t);if(!/^\s*["“‘(]?[a-z]/.test(t.data))return;const c=box(t);if(c&&first(c)===t){const v=up(t.data);if(v!==t.data)t.data=v}};
+ const fixAttr=el=>{for(const a of ATTR){const v=el.getAttribute&&el.getAttribute(a);if(v&&/^\s*[a-z]/.test(v)){const u=up(v);if(u!==v)el.setAttribute(a,u)}}};
+ const sweep=root=>{
+  if(root.nodeType===3){fixText(root);return}
+  if(root.nodeType!==1)return;fixAttr(root);if(SKIP.has(root.tagName))return;root.querySelectorAll('[aria-label],[placeholder],[title]').forEach(fixAttr);
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let t;const ts=[];while((t=w.nextNode()))ts.push(t);ts.forEach(fixText)};
+ let q=new Set(),raf=0;
+ const flush=()=>{raf=0;const s=q;q=new Set();s.forEach(n=>{if(n.isConnected)sweep(n)})};
+ new MutationObserver(ms=>{for(const m of ms){
+   if(m.type==='childList'){m.addedNodes.forEach(n=>q.add(n.nodeType===3?(n.parentElement||n):n))}
+   else if(m.type==='characterData'){q.add(m.target)}else q.add(m.target)}
+  if(!raf)raf=requestAnimationFrame(flush)}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTR});
+ sweep(document.body);
+})();
 </script>
 </body>
 </html>
