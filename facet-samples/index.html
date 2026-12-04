@@ -232,7 +232,7 @@ function drawMaps(){
   const rings=[2,1].map(d=>`<circle r="${RD[d]+18}" fill="url(#${s.k}-rg${d})"/>`).join('');
   const grads=[1,2].map(d=>{const f=((d===1?26:RD[1]+18)/(RD[d]+18)).toFixed(3);return`<radialGradient id="${s.k}-rg${d}"><stop offset="0" stop-color="#9cc3e6" stop-opacity="0"/><stop offset="${f}" stop-color="#9cc3e6" stop-opacity="0"/><stop offset=".97" stop-color="#9cc3e6" stop-opacity=".09"/><stop offset="1" stop-color="#9cc3e6" stop-opacity=".16"/></radialGradient>`}).join('');
   const edges=G.lines?links.map(r=>{const a=by.get(r.a),b=by.get(r.b);return`<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="var(--${r.t})" stroke-opacity=".75" stroke-width=".8" stroke-dasharray="${SRC[r.src]}"/>`}).join(''):'';
-  const scale=n=>n.id===origin?1.6:(n.e.t==='conglomerate'||n.e.t==='family')?1.05:.85;
+  const scale=n=>n.id===origin?1.5:.85;
   const nodes=ns.slice().sort((a,b)=>b.d-a.d).map(n=>{const sc=scale(n);
    const extra=(n.id===origin?`<circle r="13" fill="#283246" stroke="#6f89aa" stroke-width="1.5"/>`:'')+
     (n.id===pinned?`<circle r="11.5" fill="none" stroke="#ff8c00" stroke-width="1.8"/>`:'')+
