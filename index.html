@@ -37,7 +37,20 @@ button,input{font:inherit;color:inherit}
 .side h1{font-size:19px;line-height:1.3;font-weight:600;margin:0 0 18px;color:var(--band)}
 .side p{margin:0 0 14px;color:var(--side-ink)}
 .sec{margin:0 0 18px}
-.sec h2{font-size:14px;font-weight:600;color:var(--side-ink);margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid #dfe4ea}
+.sec h2{font-size:14px;font-weight:600;color:var(--side-ink);margin:0;flex:1}
+details.sec>summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer;padding:6px 0;margin-bottom:10px;border-bottom:1px solid #dfe4ea;min-height:36px}
+details.sec>summary::-webkit-details-marker,.lensbar>summary::-webkit-details-marker{display:none}
+details.sec:not([open])>summary{margin-bottom:4px}
+.chev{width:9px;height:9px;border-right:1.6px solid #5b6d86;border-bottom:1.6px solid #5b6d86;transform:rotate(45deg) translate(-2px,-2px);transition:transform .15s;flex:none;margin-right:4px}
+details:not([open])>summary .chev{transform:rotate(-45deg)}
+details.sec>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sec h1{margin-top:4px}.hint{font-size:13px;color:var(--side-muted);margin:8px 0 0}
+.lzrm{background:none;border:1px solid #c5cfdb;color:#33445c;border-radius:14px;padding:0 10px;min-height:28px;font:inherit;font-size:12px;cursor:pointer}
+.lzrm:hover{border-color:#33445c}
+.lensbar>summary{list-style:none;display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;min-height:28px}
+.lensbar>summary .chev{margin-left:auto}
+.lzlink{background:none;border:0;padding:4px 0;color:#2a5fb0;font:inherit;font-size:13px;font-weight:500;cursor:pointer;text-align:left;text-decoration:underline;text-underline-offset:3px}
+.lzlink:hover{color:#1d4580}
 .leg{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}
 .leg button{display:flex;align-items:center;gap:9px;background:none;border:0;padding:5px 2px;min-height:32px;cursor:pointer;text-align:left;color:var(--side-ink);border-radius:3px}
 .leg button[aria-pressed=false]{color:#a3afbe;text-decoration:line-through}
@@ -191,7 +204,7 @@ button,input{font:inherit;color:inherit}
 .ixflag,.ixpep{font-size:10.5px;border:1px solid #ff8c00;color:#ffb547;padding:0 4px;border-radius:2px}.ixpep{border-color:#b464e6;color:#d3a8f0}
 td.n{position:relative}.bar{position:absolute;right:8px;bottom:3px;height:2px;width:calc((100% - 16px) * var(--w) / 100 * 100 / 100);background:var(--c);opacity:.7;max-width:calc(100% - 16px)}
 td.na{color:#5d6b80}
-.lensbar{background:#eef3f8;border-left:3px solid #ff8c00;padding:10px 12px;margin:0 0 16px;font-size:13px;color:#33445c}
+.lensbar{background:#eef3f8;border-left:3px solid #ff8c00;border-radius:0;padding:8px 12px;margin:2px 0 14px;font-size:13px;color:#33445c}
 .lensbar b{color:#33445c}.lensbar p{margin:4px 0}.lensbar .imuted{color:#5b6d86}.lensbar ul{margin:4px 0;padding-left:18px}
 .lzc{font-size:11px;background:#425677;color:#fff;padding:0 5px;border-radius:2px}
 .lzact{display:flex;gap:6px;margin-top:6px}.lzact .tbtn{color:#33445c;border-color:#9fb2cb}
@@ -287,7 +300,7 @@ const nf=new Intl.NumberFormat('en-GB');
 const ord=n=>n+(['th','st','nd','rd'][(n%100>10&&n%100<14)?0:n%10]||'th');
 const $=id=>document.getElementById(id);
 const icon=(t,fill='#fff',sz=16,stroke)=>`<svg width="${sz}" height="${sz}" viewBox="-8 -8 16 16" aria-hidden="true"><use href="#s-${t}" fill="${stroke?'none':fill}" ${stroke?`stroke="${stroke}" stroke-width="1.1"`:''}/></svg>`;
-const st={pins:[],view:'global',origin:null,deg:2,ent:new Set([...ENT,...GRP]),rel:new Set(REL),src:new Set(Object.keys(SRC)),sel:null,table:false};
+const st={closed:new Set(),pins:[],view:'global',origin:null,deg:2,ent:new Set([...ENT,...GRP]),rel:new Set(REL),src:new Set(Object.keys(SRC)),sel:null,table:false};
 let netCount={},D,E,Rr,adj,netLinks,svg,root,ov,zoom,cur={nodes:[],edges:[]};
 
 fetch('data.json').then(r=>r.json()).then(init).catch(err=>{$('empty').hidden=false;$('empty').textContent='the dataset could not be loaded ('+err.message+').'});
@@ -334,22 +347,23 @@ function draw(){sidebar();strip();render();renderTable()}
 function sidebar(){
  const s=$('side');
  $('q').placeholder=st.view==='global'?'search for a network':'type to search';
- const intro=`<h1>explore the intricate networks of companies and individuals</h1>
+ const sec=(id,title,body,right='')=>`<details class="sec" data-sec="${id}" ${st.closed.has(id)?'':'open'}><summary><h2>${title}</h2>${right}<span class="chev" aria-hidden="true"></span></summary>${body}</details>`;
+ const intro=sec('about','about this map',`<h1>explore the intricate networks of companies and individuals</h1>
  <p>discover a web of relationships in detail, from previous political ties to current shareholders.</p>
  <p>use the search bar to go straight to an entity, or explore freely starting with the conglomerate map.</p>
- <p>double-click a conglomerate to begin. the round button at the top right brings you back here at any time.</p>`;
+ <p>double-click a conglomerate to begin. the round button at the top right brings you back here at any time.</p>`);
  const legBtn=(kind,k,svgI,label)=>`<button aria-pressed="${st[kind].has(k)}" data-k="${kind}" data-v="${k}">${svgI}${esc(label)}</button>`;
  const line=(c,dash,w=1.4)=>`<svg width="22" height="10" aria-hidden="true"><line x1="0" y1="5" x2="22" y2="5" stroke="${c}" stroke-width="${w}" stroke-dasharray="${dash}"/></svg>`;
- const filt=`
- <div class="sec"><h2 id="dl">degree of separation</h2><div class="deg"><input id="deg" type="range" min="1" max="5" step="1" value="${st.deg}" aria-labelledby="dl"><output id="dego">${st.deg}</output></div></div>
- <div class="sec"><h2>entities</h2><div class="leg">${ENT.map(k=>legBtn('ent',k,icon(k,0,16,'#33445c'),NAMES[k])).join('')}</div></div>
- <div class="sec"><h2>groups</h2><div class="leg">${GRP.map(k=>legBtn('ent',k,icon(k,0,16,'#33445c'),NAMES[k])).join('')}</div></div>
- <div class="sec"><h2>relationship</h2><div class="leg">${REL.map(k=>legBtn('rel',k,line(`var(--${k})`,''),k)).join('')}</div></div>
- <div class="sec"><h2>source</h2><div class="leg">${Object.keys(SRC).map(k=>legBtn('src',k,line('#33445c',SRC[k],1.2),k)).join('')}</div></div>
- <p style="font-size:13px;color:var(--side-muted)">select an item to show or hide it.</p>
- <div class="sec"><h2>threads</h2><p style="font-size:13px;margin:0">shift-click entities (or use the + on a card) to pin them into a thread, then investigate how they connect.</p></div>`;
- s.innerHTML='<div id="lensbar" class="lensbar" hidden></div>'+lensPanel()+(st.view==='global'?intro:filt)+`<p class="foot">Prototype. Every entity and relationship here is fictional, generated with seed ${D.meta.seed} on ${new Date(D.meta.generated).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}. Design after the Datarama mapping tool assets pack (2016).</p>`;
+ const filt=
+ sec('deg','degree of separation',`<div class="deg"><input id="deg" type="range" min="1" max="5" step="1" value="${st.deg}" aria-label="degree of separation"><output id="dego">${st.deg}</output></div>`)+
+ sec('ent','entities',`<div class="leg">${ENT.map(k=>legBtn('ent',k,icon(k,0,16,'#33445c'),NAMES[k])).join('')}</div>`)+
+ sec('grp','groups',`<div class="leg">${GRP.map(k=>legBtn('ent',k,icon(k,0,16,'#33445c'),NAMES[k])).join('')}</div>`)+
+ sec('rel','relationship',`<div class="leg">${REL.map(k=>legBtn('rel',k,line(`var(--${k})`,''),k)).join('')}</div><p class="hint">select an item to show or hide it.</p>`)+
+ sec('src','source',`<div class="leg">${Object.keys(SRC).map(k=>legBtn('src',k,line('#33445c',SRC[k],1.2),k)).join('')}</div>`)+
+ sec('thr','threads',`<p style="font-size:13px;margin:0">shift-click entities (or use the + on a card) to pin them into a thread, then investigate how they connect.</p>`);
+ s.innerHTML=lensPanel(sec)+(st.view==='global'?intro:filt)+`<p class="foot">Prototype. Every entity and relationship here is fictional, generated with seed ${D.meta.seed} on ${new Date(D.meta.generated).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}. Design after the Datarama mapping tool assets pack (2016).</p>`;
  bindLens();lensChip();
+ s.querySelectorAll('details.sec').forEach(d=>d.addEventListener('toggle',()=>{d.open?st.closed.delete(d.dataset.sec):st.closed.add(d.dataset.sec)}));
  s.querySelectorAll('.leg button').forEach(b=>b.onclick=()=>{const set=st[b.dataset.k],v=b.dataset.v;set.has(v)?set.delete(v):set.add(v);b.setAttribute('aria-pressed',set.has(v));st.sel=null;render();renderTable()});
  const dg=$('deg');if(dg)dg.oninput=()=>{st.deg=+dg.value;$('dego').textContent=st.deg;st.sel=null;render();renderTable()};
 }
@@ -1098,16 +1112,22 @@ function v3Build(){
  const hash=id=>{const x=Math.sin(id*12.9898)*43758.5453;return x-Math.floor(x)};
  const P=n=>{if(!n.d)return new T.Vector3(0,0,0);
   const lon=Math.atan2(n.fin.y-c.y,n.fin.x-c.x),r=Math.hypot(n.fin.x-c.x,n.fin.y-c.y),[lo,hi]=band.get(n.d),t=hi>lo?(r-lo)/(hi-lo):.5;
-  const lat=((t-.5)*1.5+(hash(n.id)-.5)*.5)*(Math.PI/2)*.78,R0=SH(n.d);
+  const lat=((t-.5)*1.5+(hash(n.id)-.5)*.5)*(Math.PI/2)*.78,R0=SH(n.d)+(hash(n.id*7+3)-.5)*44;
   return new T.Vector3(R0*Math.cos(lat)*Math.cos(lon),R0*Math.sin(lat),R0*Math.cos(lat)*Math.sin(lon))};
- // shells: a very faint fill, plus a soft glow that gathers at each shell's edge
- if(!V3.glowTex){const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d'),gr=g.createRadialGradient(128,128,0,128,128,128);
-  gr.addColorStop(0,'rgba(156,195,230,0)');gr.addColorStop(.82,'rgba(156,195,230,0)');gr.addColorStop(.925,'rgba(156,195,230,.55)');gr.addColorStop(.95,'rgba(190,215,240,.75)');gr.addColorStop(1,'rgba(156,195,230,0)');
-  g.fillStyle=gr;g.fillRect(0,0,256,256);V3.glowTex=new T.CanvasTexture(cv)}
- d3.range(1,maxD+1).forEach(d=>{const R0=SH(d);
-  G.add(new T.Mesh(new T.SphereGeometry(R0,48,32),new T.MeshBasicMaterial({color:0x9cc3e6,transparent:true,opacity:.035,side:T.BackSide,depthWrite:false})));
-  const sp=new T.Sprite(new T.SpriteMaterial({map:V3.glowTex,transparent:true,opacity:.42-.06*d,depthWrite:false}));sp.scale.setScalar(R0*2/0.95);G.add(sp);
-  const eq=new T.Line(new T.BufferGeometry().setFromPoints(d3.range(97).map(i=>new T.Vector3(R0*Math.cos(i/96*2*Math.PI),0,R0*Math.sin(i/96*2*Math.PI)))),new T.LineBasicMaterial({color:0x9cc3e6,transparent:true,opacity:.14}));G.add(eq)});
+ // strata: each degree of separation is a translucent layer of the globe, cut open towards the viewer so the layers read from any angle
+ const BND=d=>d<0?0:d>=maxD?SH(d)+48:(SH(d)+SH(d+1))/2,W=Math.PI*.58,phC=Math.PI-R.orb.th,ph0=phC+W/2,phL=2*Math.PI-W;
+ const cIn=new T.Color(0xd6e6f5),cOut=new T.Color(0x3d6c9c);
+ const strata=new T.Group();strata.renderOrder=-1;G.add(strata);
+ d3.range(0,maxD+1).forEach(d=>{const r0=BND(d-1),r1=BND(d),k=maxD?d/maxD:0,cc=cIn.clone().lerp(cOut,k);
+  const mk=(geo,op,side)=>{const m=new T.Mesh(geo,new T.MeshBasicMaterial({color:cc,transparent:true,opacity:op,side,depthWrite:false}));m.renderOrder=-2+k;strata.add(m);return m};
+  mk(new T.SphereGeometry(r1,64,40,ph0,phL),.018+.014*k,T.FrontSide); // the layer's outer skin
+  [ph0,ph0+phL].forEach(phi=>{ // the two cut faces show the band between this layer's inner and outer boundary
+   const f=mk(new T.RingGeometry(Math.max(r0,.01),r1,64,1,-Math.PI/2,Math.PI),.05+.07*k,T.DoubleSide);f.rotation.y=Math.PI+phi;
+   const arc=new T.Line(new T.BufferGeometry().setFromPoints(d3.range(49).map(i=>{const t=-Math.PI/2+i/48*Math.PI;return new T.Vector3(r1*Math.cos(t),r1*Math.sin(t),0)})),new T.LineBasicMaterial({color:cc,transparent:true,opacity:.55}));
+   arc.rotation.y=Math.PI+phi;strata.add(arc)});
+  // the layer's rim along the cut and around its equator, drawn 1px
+  const eq=new T.Line(new T.BufferGeometry().setFromPoints(d3.range(97).map(i=>{const a=ph0+i/96*phL;return new T.Vector3(-r1*Math.cos(a),0,r1*Math.sin(a))})),new T.LineBasicMaterial({color:cc,transparent:true,opacity:.35}));strata.add(eq);
+ });
  // relationships
  const pos=[],col=[];R.links=scene.links.filter(l=>!l.leaving);
  R.links.forEach(l=>{const a=P(l.s),b=P(l.t);pos.push(a.x,a.y,a.z,b.x,b.y,b.z);const cc=new T.Color(l.col??REL_HEX[l.r.t]);col.push(cc.r,cc.g,cc.b,cc.r,cc.g,cc.b)});
@@ -1130,9 +1150,9 @@ function v3Build(){
  R.t0=performance.now();
  v3Marks();
  // frame the whole stack
- R.orb.tgt.set(0,0,0);R.orb.dist=Math.max(520,SH(maxD)*3.1);R.orb.ph=1.15;V3.place();
+ R.orb.tgt.set(0,0,0);R.orb.dist=Math.max(640,BND(maxD)*3.9);R.orb.ph=1.12;V3.place();
  v3Colors();v3Labels();
- $('note').innerHTML=`3D: the centre entity sits at the core and each degree of separation is a shell around it. drag to turn, scroll to zoom, arrow keys also turn. select an entity for its card; shift-click pins; double-click recentres.`;
+ $('note').innerHTML=`3D: the centre entity sits at the core and each degree of separation is a layer of the globe, deeper blue further out, cut open so the layers stay readable as you turn. drag to turn, scroll to zoom, arrow keys also turn. select an entity for its card; shift-click pins; double-click recentres.`;
 }
 function v3BuildGlobal(){
  if(!v3Init()){$('v3msg').hidden=false;$('v3msg').textContent='The 3D view needs WebGL and could not start in this browser.';return}
@@ -1382,21 +1402,27 @@ function lensDim(){ // a lens fades entity types it does not focus on, on the ma
  if(V3.on&&V3.r)v3Colors();
 }
 function lensChip(){
- const el=$('lensbar');const L=st.lens;
- if(!L){el.hidden=true;return}
+ const el=$('lensbar');if(!el)return;const L=st.lens;
+ const x=$('lzX');if(x)x.onclick=e=>{e.preventDefault();e.stopPropagation();clearLens()};
+ if(!L){el.hidden=true;el.innerHTML='';return}
  el.hidden=false;
- el.innerHTML=`<div><b>lens · ${esc(L.name)}</b>${L.composed?' <span class="lzc">composed by Claude</span>':''}<p>${esc(L.purpose)}</p>${L.why?`<p class="imuted">${esc(L.why)}</p>`:''}
+ el.innerHTML=`<details class="lensbar" ${st.closed.has('lensdef')?'':'open'}><summary>lens · ${esc(L.name)}${L.composed?' <span class="lzc">composed by Claude</span>':''}<span class="chev" aria-hidden="true"></span></summary>
+ <p>${esc(L.purpose)}</p>${L.why?`<p class="imuted">${esc(L.why)}</p>`:''}
  <p class="imuted">shows ${L.network.rel.length?L.network.rel.join(', '):'all relationships'} at ${L.network.deg} ${L.network.deg===1?'degree':'degrees'}${L.network.src.length&&L.network.src.length<4?`, ${L.network.src.join(' and ')} sources only`:''}; the index sorts by ${esc((IX_COLS.find(c=>c.k===L.index.sort)||{l:'name'}).l)}${L.first.length?`; investigate puts ${L.first.slice(0,3).join(', ')} first`:''}.</p>
- ${L.questions.length?`<ul>${L.questions.map(q=>`<li>${esc(q)}</li>`).join('')}</ul>`:''}</div>
- <p class="imuted">${st.view==='detail'?'filtering the open network: other entity types are faded, and the index is limited to this network.':'open a network to filter it through this lens.'}</p><div class="lzact"><button class="tbtn" id="lzIdx">open index</button><button class="tbtn" id="lzX">remove lens</button></div>`;
- $('lzX').onclick=clearLens;$('lzIdx').onclick=()=>toggleIndex(true);
+ ${L.questions.length?`<ul>${L.questions.map(q=>`<li>${esc(q)}</li>`).join('')}</ul>`:''}
+ <p class="imuted">${st.view==='detail'?'filtering the open network: other entity types are faded, and the index is limited to this network.':'open a network to filter it through this lens.'}</p>
+ <button class="lzlink" id="lzIdx">Explore this lens further in the index →</button></details>`;
+ const d=el.querySelector('details');d.addEventListener('toggle',()=>{d.open?st.closed.delete('lensdef'):st.closed.add('lensdef')});
+ $('lzIdx').onclick=()=>toggleIndex(true);
 }
-function lensPanel(){ // the sidebar block
- return`<div class="sec lens"><h2>lens</h2><p style="font-size:13px;margin:0 0 8px">shape the tool around your work. a lens sets the index, the relationships shown and what investigate puts first.</p>
+function lensPanel(sec){ // the sidebar block
+ const right=st.lens?`<button class="lzrm" id="lzX">remove lens</button>`:'';
+ return sec('lens','lens',`<p style="font-size:13px;margin:0 0 8px">shape the tool around your work. a lens sets the index, the relationships shown and what investigate puts first.</p>
  <div class="lzpre">${Object.entries(LENSES).map(([k,l])=>`<button data-lens="${k}" aria-pressed="${st.lens&&st.lens.name===l.name}">${l.name}</button>`).join('')}</div>
+ <div id="lensbar" hidden></div>
  <label for="lzq" class="lzl">or describe your research</label>
  <textarea id="lzq" rows="3" placeholder="e.g. I review suppliers for forced-labour risk and need to see who owns the factories">${esc(st.lensQ||'')}</textarea>
- <button class="tbtn" id="lzGo" style="margin-top:6px;color:#33445c;border-color:#9fb2cb">compose a lens</button><p class="lzn" id="lzNote"></p></div>`;
+ <button class="tbtn" id="lzGo" style="margin-top:6px;color:#33445c;border-color:#9fb2cb">compose a lens</button><p class="lzn" id="lzNote"></p>`,right);
 }
 function bindLens(){
  document.querySelectorAll('[data-lens]').forEach(b=>b.onclick=()=>applyLens(LENSES[b.dataset.lens]));
