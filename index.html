@@ -177,7 +177,7 @@ details.sec>summary:focus-visible{outline:2px solid var(--accent);outline-offset
 .v3{position:absolute;inset:0;z-index:5;background:radial-gradient(ellipse at 50% 40%,#2f3b52,#222a37 75%);outline:none}
 .v3 canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
 .v3:focus-visible{box-shadow:inset 0 0 0 2px var(--accent)}
-.v3l{position:absolute;inset:0;pointer-events:none}.v3l span{position:absolute;left:0;top:0;background:var(--map);border:1px solid #9fb2cb;padding:1px 6px;font-size:12px;white-space:nowrap}.v3l span.o{border-color:#fff;font-weight:500}.v3l span.g{background:none;border:0;color:#e6eef8;font-size:11.5px;text-shadow:0 1px 3px #000a}.v3l span.ctry{background:none;border:0;color:#c9d6e8;font-size:13px}
+.v3l{position:absolute;inset:0;pointer-events:none}.v3l span{position:absolute;left:0;top:0;background:var(--map);border:1px solid #9fb2cb;padding:1px 6px;font-size:12px;white-space:nowrap}.v3l span.o{border-color:#fff;font-weight:500}.v3l span.t{border-color:#fff;color:#fff}.v3l span.p{background:rgba(40,50,70,.88);border:0;color:#dbe4f0}.v3l span.g{background:none;border:0;color:#e6eef8;font-size:11.5px;text-shadow:0 1px 3px #000a}.v3l span.ctry{background:none;border:0;color:#c9d6e8;font-size:13px}
 #v3msg{position:absolute;inset:0;display:grid;place-items:center;padding:40px;text-align:center}
 .idx{position:absolute;inset:0;overflow:auto;z-index:8;background:var(--map);padding:22px 88px 40px 28px}
 .idx h2{font-size:24px;font-weight:300;margin:0 0 4px}
@@ -400,6 +400,8 @@ function facts(e){
 /* ---------- map: motion engine ----------
    Murmuration entrance at slow speed, then a near-still map with a faint drift.
    Focus (hover, tap, selection) locks the focused entity and stills the whole map. */
+const V3I='<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#27303e" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M11 3l7 4v8l-7 4-7-4V7z"/><path d="M4 7l7 4 7-4M11 11v8"/></svg>',
+ FLATI='<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#27303e" stroke-width="1.4" aria-hidden="true"><circle cx="11" cy="11" r="8.5"/><circle cx="11" cy="11" r="5"/><circle cx="11" cy="11" r="1.6" fill="#27303e"/></svg>';
 const MAPI='<svg width="22" height="22" viewBox="-9 -9 18 18" fill="none" stroke="#27303e" stroke-width="1.3"><circle cx="0" cy="0" r="2.2" fill="#27303e"/><circle cx="-5.5" cy="-4" r="1.6"/><circle cx="5.5" cy="-3" r="1.6"/><circle cx="-1" cy="6" r="1.6"/><path d="M-1.7-1.3L-4.2-3M1.9-.8L4.1-2.3M-.4 2.1L-.8 4.4"/></svg>',TBLI='<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#27303e" stroke-width="1.5" aria-hidden="true"><rect x="3.5" y="4.5" width="15" height="13" rx="1.5"/><rect x="3.5" y="4.5" width="15" height="3.5" rx="1.5" fill="#27303e"/><path d="M3.5 11.5h15M3.5 14.5h15M9 8v9.5"/></svg>';
 const MOTION={speed:.56,drift:.9,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches};
 const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t,eBack=d3.easeBackOut.overshoot(1.4);
@@ -427,6 +429,7 @@ function tagAt(g,x,y,text,cls='tag'){
 }
 const underTxt=(k,short)=>{const c=netCount[k];if(!c)return short?'0':'0 entities';const o=c.other?`incl. ${c.other} other conglomerate${c.other>1?'s':''}`:'';return short?nf.format(c.n)+(o?` (${o})`:''):`${nf.format(c.n)} entities`+(o?' '+o:'')};
 function setTrace(msg){const el=$('note');if(msg){if(el.dataset.base==null)el.dataset.base=el.innerHTML;el.innerHTML=msg}else if(el.dataset.base!=null){el.innerHTML=el.dataset.base;delete el.dataset.base}}
+function pushFx(o){if(scene)scene.fx=o;if(V3.on&&V3.r)v3Sync()} // 2D publishes its focus; 3D mirrors it
 function overlayTags(list){ // list of {x,y,text,cls}; drawn in screen space so they stay legible at any zoom
  const tr=d3.zoomTransform(svg.node());ov.selectAll('.tag').remove();
  const[W]=size();list.forEach(o=>{const g=tagAt(ov,tr.applyX(o.x),tr.applyY(o.y)+(o.dy||0),o.text),bb=g.node().getBBox(),dx=Math.max(0,6-bb.x)-Math.max(0,bb.x+bb.width-(W-6));if(dx)g.attr('transform',`translate(${dx},0)`)})}
@@ -459,8 +462,9 @@ function drawGlobal(W,H,quiet){
  let tags=[];
  function hl(s){
   ln.select('.g-link').classed('on',false);nd.classed('on',false);tags=[];nodes.forEach(n=>n.locked=false);
-  if(!s){svg.node().classList.remove('dim');st.focus=null;ov.selectAll('.tag').remove();setTrace(null);return}
+  if(!s){svg.node().classList.remove('dim');st.focus=null;ov.selectAll('.tag').remove();setTrace(null);pushFx(null);return}
   svg.node().classList.add('dim');st.focus=s;
+  const gfx=(on,hot)=>pushFx({on,hot,gtags:tags.map(o=>o.n?{net:o.n.net,text:o.text}:{mid:o.mid,text:o.text})});
   const an=st.sel&&st.sel!==s&&st.sel.node!=null?st.sel.node:null;
   if(an!=null&&s.node!=null&&s.node!==an){ // trace back to the network in focus
    const a=Math.min(an,s.node),b=Math.max(an,s.node),dl=netLinks.find(d=>d.a===a&&d.b===b),shown=dl&&links.includes(dl);
@@ -470,7 +474,7 @@ function drawGlobal(W,H,quiet){
    if(shown)tags.push({mid:dl,text:nf.format(dl.n)});
    const A=esc(pos[s.node].e.name),Bn=esc(pos[an].e.name);
    setTrace(dl?`<b>${A}</b> and <b>${Bn}</b> share ${nf.format(dl.n)} relationships${shown?'':' (fewer than the 12 drawn as a line)'}. select it to move the focus.`:`no relationships are recorded between <b>${A}</b> and <b>${Bn}</b>. select it to move the focus.`);
-   placeTags();return}
+   gfx(new Set([an,s.node]),new Set(shown?[dl]:[]));placeTags();return}
   setTrace(null);
   const L=s.node!=null?links.filter(d=>d.a===s.node||d.b===s.node):[s];
   ln.filter(d=>L.includes(d)).select('.g-link').classed('on',true);
@@ -479,7 +483,7 @@ function drawGlobal(W,H,quiet){
   nd.filter(n=>ids.has(n.net)).classed('on',true);
   (s.node!=null?[s.node]:[s.a,s.b]).forEach(k=>{pos[k].locked=true;tags.push({n:pos[k],text:`${pos[k].e.name} · ${underTxt(k)}`})});
   if(s.node==null)tags.push({mid:s,text:nf.format(s.n)});
-  placeTags();
+  gfx(ids,new Set(L));placeTags();
  }
  function placeTags(){overlayTags(tags.map(o=>o.n?{x:o.n.x,y:o.n.y,dy:-27,text:o.text}:{x:(pos[o.mid.a].x+pos[o.mid.b].x)/2,y:(pos[o.mid.a].y+pos[o.mid.b].y)/2,dy:5,text:o.text}))}
  st._hl=hl;
@@ -697,7 +701,7 @@ function drawDetail(W,H){
  function hl(s){
   ep.classed('on',false);nd.classed('on',false);L.ag.selectAll('*').remove();tags=[];hot=new Set();
   if(!s&&st.pins.length){showThread();return}
-  if(!s){svg.node().classList.remove('dim');st.focus=null;lockOn([]);ov.selectAll('.tag').remove();setTrace(null);scene.dirty=true;return}
+  if(!s){svg.node().classList.remove('dim');st.focus=null;lockOn([]);ov.selectAll('.tag').remove();setTrace(null);scene.dirty=true;pushFx(null);return}
   svg.node().classList.add('dim');st.focus=s;
   let Ls=[],N=new Set();
   const lastPin=st.pins.length?byId.get(st.pins.at(-1)):null,inThread=lastPin&&!(st.sel&&st.sel!==s);
@@ -715,7 +719,7 @@ function drawDetail(W,H){
    tags.push({n:s.node,dy:-16});lockOn([s.node])}
   else if(!trace){setTrace(null);Ls=[s.link.r];N.add(s.link.r.a).add(s.link.r.b);tags.push({n:s.link.s,dy:-16},{n:s.link.t,dy:30});lockOn([s.link.s,s.link.t])}
   hot=new Set(Ls.map(r=>r.i));ep.filter(l=>hot.has(l.r.i)).classed('on',true).raise();nd.filter(n=>N.has(n.id)).classed('on',true);
-  scene.dirty=true;
+  scene.dirty=true;pushFx({on:N,hot,tags:tags.map(t=>t.n.id)});
  }
  function route(from,to){ // shortest route over the relationships drawn right now
   const g=new Map();for(const l of links){if(!g.has(l.s.id))g.set(l.s.id,[]);if(!g.has(l.t.id))g.set(l.t.id,[]);g.get(l.s.id).push(l);g.get(l.t.id).push(l)}
@@ -747,7 +751,7 @@ function drawDetail(W,H){
   svg.node().classList.add('dim');st.focus={thread:true};
   const N=new Set(t.nodes.map(n=>n.id));hot=new Set(t.rels.map(r=>r.i));
   ep.filter(l=>hot.has(l.r.i)).classed('on',true).raise();nd.filter(n=>N.has(n.id)).classed('on',true);
-  tags=t.pins.map((p,i)=>({n:p,dy:i%2?30:-16}));lockOn(t.nodes);
+  tags=t.pins.map((p,i)=>({n:p,dy:i%2?30:-16}));lockOn(t.nodes);pushFx({on:N,hot,tags:t.pins.map(p=>p.id)});
   const k=t.rels.length;
   setTrace(`thread of <b>${t.pins.length}</b> pinned ${t.pins.length===1?'entity':'entities'} joined by <b>${k}</b> ${k===1?'relationship':'relationships'}${t.loose.length?`; ${t.loose.length} with no visible route`:''}. shift-click to add or remove; hover traces to the last pin.`);
   scene.dirty=true;
@@ -758,7 +762,7 @@ function drawDetail(W,H){
   svg.node().classList.add('dim');st.focus={rels:true};
   hot=new Set(vis);const N=new Set();vis.forEach(i=>{N.add(Rr[i].a);N.add(Rr[i].b)});
   ep.filter(l=>hot.has(l.r.i)).classed('on',true).raise();nd.filter(n=>N.has(n.id)).classed('on',true);
-  lockOn([...N].map(id=>byId.get(id)).filter(Boolean));
+  lockOn([...N].map(id=>byId.get(id)).filter(Boolean));pushFx({on:N,hot,tags:[]});
   setTrace(`showing <b>${vis.length}</b> cited ${vis.length===1?'relationship':'relationships'}${ids.length>vis.length?` (${ids.length-vis.length} not on this map: raise the degree or show more types)`:''}. press escape to return to the thread.`);
   scene.dirty=true;
  }
@@ -772,6 +776,7 @@ function drawDetail(W,H){
   nd.classed('on',n=>!n.leaving&&n.d===d);
   if(d>0)ep.filter(l=>!l.leaving&&Math.max(l.s.d,l.t.d)===d&&Math.min(l.s.d,l.t.d)>=d-1).classed('on',true);
   RG.list.forEach(r=>{r.opT=1});RG.hi=d;RG.dirty=true;scene.dirty=true;
+  pushFx({on:new Set(nodes.filter(n=>!n.leaving&&n.d===d).map(n=>n.id)),hot:new Set(d>0?links.filter(l=>!l.leaving&&Math.max(l.s.d,l.t.d)===d&&Math.min(l.s.d,l.t.d)>=d-1).map(l=>l.r.i):[]),tags:[],ring:d});
  };
  scene={kind:'detail',W,H,box,nodes,links,lmap,byId,L,RG,hiDeg,threadOf,showThread,showRels,dirty:true,
   frame(t,dt){
@@ -1074,7 +1079,7 @@ function v3Init(){
    orb.th=orb.drag.th+dx*.006;orb.ph=Math.max(.18,Math.min(1.5,orb.drag.ph-dy*.005));place();return}
   v3Pick(e,false)});
  cv.addEventListener('pointerup',e=>{const d=orb.drag;orb.drag=null;if(d&&d.moved<5)v3Pick(e,true,e.shiftKey||e.metaKey)});
- cv.addEventListener('pointerleave',()=>{if(!orb.drag)v3Hover(null)});
+ cv.addEventListener('pointerleave',()=>{if(!orb.drag&&V3.r.hk){V3.r.hk=null;st._hl&&st._hl(st.sel||null)}});
  cv.addEventListener('dblclick',e=>{const n=v3Hit(e);if(n)go(n.id)});
  cv.addEventListener('wheel',e=>{e.preventDefault();orb.dist=Math.max(140,Math.min(4000,orb.dist*Math.exp(e.deltaY*.0012)));place()},{passive:false});
  host.addEventListener('keydown',e=>{const k={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,-.08],ArrowDown:[0,.08]}[e.key];
@@ -1089,15 +1094,31 @@ function v3Hit(e){
  const b=R.cv.getBoundingClientRect();R.mouse.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);
  R.ray.setFromCamera(R.mouse,R.cam);const h=R.ray.intersectObjects(R.meshes,true)[0];if(!h)return null;let o=h.object;while(o&&!o.userData.n)o=o.parent;return o?o.userData.n:null;
 }
+function v3HitLine(e){ // nearest relationship line under the pointer
+ const R=V3.r;if(!R||!R.segs)return null;R.ray.params.Line.threshold=Math.max(2,R.orb.dist*.006);
+ const h=R.ray.intersectObjects(R.segs,false)[0];return h?h.object.userData.links[Math.floor(h.index/2)]:null}
 function v3Pick(e,click,pin){
- const n=v3Hit(e);
- if(!click){v3Hover(n);V3.r.cv.style.cursor=n?'pointer':'grab';return}
- if(!n){clearSel();v3Hover(null);return}
- if(n.global){st.sel={node:n.net};panelsCong(n.e);v3Hover(n);return}
- if(pin){togglePin(n.id);v3Marks();return}
- st.sel={node:n};panelsEnt(n,true);v3Hover(n);
+ const R=V3.r,n=v3Hit(e),l=n?null:v3HitLine(e);
+ R.cv.style.cursor=n||l?'pointer':'grab';
+ if(!click){const key=n?'n'+(R.global?n.net:n.id):l?'l'+R.links.indexOf(l):'';if(key===R.hk)return;R.hk=key;
+  st._hl&&st._hl(n?(R.global?{node:n.net}:{node:n}):l?(R.global?l.d:{link:l}):(st.sel||null));return}
+ R.hk=null;
+ if(!n&&!l){clearSel();return}
+ if(R.global){if(n){st.preview=null;st.sel={node:n.net};st._hl(st.sel);panelsCong(n.e)}else{st.sel=l.d;st._hl(l.d);panelsNet(l.d)}return}
+ if(l){st.sel={link:l};st._hl(st.sel);panelsRel(l);return}
+ if(pin){togglePin(n.id);return}
+ st.preview=null;st.sel={node:n};st._hl(st.sel);panelsEnt(n,!!st.pins.length);
 }
-function v3Hover(n){V3.r.hover=n;v3Colors();v3Labels();V3.dirty=true}
+function v3Lines(G,links,P,colOf,srcOf){ // one line set per source, dashed as on the flat map
+ const R=V3.r,T=R.T;R.segs=[];R.lpos=new Map();
+ const DASH={leaked:[1.2,3.2],media:[7,3],unconfirmed:[4,3]};
+ d3.groups(links,srcOf).forEach(([src,ls])=>{
+  const pos=[],col=[];ls.forEach((l,i)=>{const a=P(l.s),b=P(l.t);pos.push(a.x,a.y,a.z,b.x,b.y,b.z);const c=new T.Color(colOf(l));col.push(c.r,c.g,c.b,c.r,c.g,c.b);R.lpos.set(l,[null,i])});
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));
+  const dash=DASH[src],mat=dash?new T.LineDashedMaterial({vertexColors:true,transparent:true,opacity:.75,dashSize:dash[0],gapSize:dash[1]}):new T.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.75});
+  const seg=new T.LineSegments(g,mat);if(dash)seg.computeLineDistances();seg.userData.links=ls;seg.userData.dashed=!!dash;
+  ls.forEach(l=>R.lpos.get(l)[0]=seg);G.add(seg);R.segs.push(seg)});
+}
 function v3Build(){
  if(!V3.on||!scene)return;
  if(scene.kind==='global'){v3BuildGlobal();return}
@@ -1124,17 +1145,19 @@ function v3Build(){
   fragmentShader:'uniform vec3 col;uniform float rim;uniform float fill;uniform float core;varying vec3 vN;varying vec3 vV;'+
    'float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}'+
    'void main(){float f=1.0-abs(dot(vN,vV));float a=fill+rim*pow(f,2.6)+core*pow(1.0-f,1.6);float g=h(floor(gl_FragCoord.xy));a*=0.45+1.1*g;gl_FragColor=vec4(col,clamp(a,0.0,1.0));}'});
- const strata=new T.Group();G.add(strata);
+ const strata=new T.Group();G.add(strata);R.orbs=[];
  // a soft glow at the core, around the centre entity
  {const m=new T.Mesh(new T.SphereGeometry(BND(0)*.7,48,32),V3.orbMat(new T.Color(0xeaf3fc),.0,0,.42));m.renderOrder=-3;strata.add(m)}
  d3.range(0,maxD+1).forEach(d=>{const r1=BND(d),k=maxD?d/maxD:0,cc=cIn.clone().lerp(cOut,k);
-  const m=new T.Mesh(new T.SphereGeometry(r1,72,48),V3.orbMat(cc,.55-.08*k,.045+.02*k,0));m.renderOrder=-2+k;strata.add(m);
+  const m=new T.Mesh(new T.SphereGeometry(r1,72,48),V3.orbMat(cc,.55-.08*k,.045+.02*k,0));m.renderOrder=-2+k;strata.add(m);R.orbs[d]=m;m.userData.base=[.55-.08*k,.045+.02*k];
  });
- // relationships
- const pos=[],col=[];R.links=scene.links.filter(l=>!l.leaving);
- R.links.forEach(l=>{const a=P(l.s),b=P(l.t);pos.push(a.x,a.y,a.z,b.x,b.y,b.z);const cc=new T.Color(l.col??REL_HEX[l.r.t]);col.push(cc.r,cc.g,cc.b,cc.r,cc.g,cc.b)});
- const lg=new T.BufferGeometry();lg.setAttribute('position',new T.Float32BufferAttribute(pos,3));lg.setAttribute('color',new T.Float32BufferAttribute(col,3));
- R.lineMat=new T.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.7});R.lines=new T.LineSegments(lg,R.lineMat);G.add(R.lines);
+ // relationships, dashed by source
+ R.links=scene.links.filter(l=>!l.leaving);v3Lines(G,R.links,n=>P(n),l=>REL_HEX[l.r.t],l=>l.r.src);
+ R.arrows=new T.Group();G.add(R.arrows);
+ // labels shown without hovering: the centre and its best-connected neighbours, as on the flat map
+ {const dg=new Map();R.links.forEach(l=>{dg.set(l.s.id,(dg.get(l.s.id)||0)+1);dg.set(l.t.id,(dg.get(l.t.id)||0)+1)});
+  const pri=n=>n.id===st.origin?1e6:(n.d===1?1000:0)+(n.e.t==='conglomerate'?400:n.e.t==='family'?300:0)+(dg.get(n.id)||0)*10;
+  R.pre=new Set(scene.nodes.filter(n=>!n.leaving&&n.d<=2).sort((a,b)=>pri(b)-pri(a)).slice(0,7).map(n=>n.id))}
  // entities
  const geos={},mat=t=>new T.MeshStandardMaterial({color:0xf2f6fb,roughness:.42,metalness:.08,flatShading:true});
  const start=MOTION.reduced?1:0;R.anim=[];
@@ -1150,11 +1173,10 @@ function v3Build(){
   G.add(m);R.meshes.push(m);
  });
  R.t0=performance.now();
- v3Marks();
  // frame the whole stack
- R.orb.tgt.set(0,0,0);R.orb.dist=Math.max(640,BND(maxD)*3.9);R.orb.ph=1.12;V3.place();
- v3Colors();v3Labels();
- $('note').innerHTML=`3D: the centre entity sits at the core and each degree of separation is an orb inside the next, deeper blue further out. drag to turn, scroll to zoom, arrow keys also turn. select an entity for its card; shift-click pins; double-click recentres.`;
+ R.orb.tgt.set(0,0,0);R.orb.dist=Math.max(640,BND(maxD)*3.9);R.orb.ph=1.12;V3.place();R.hk=null;
+ v3Sync();
+ $('note').innerHTML=`3D: the centre entity sits at the core and each degree of separation is an orb inside the next, deeper blue further out. drag to turn, scroll to zoom, arrow keys also turn. Hover an entity or line to focus it and trace it back; select for its card; shift-click pins into a thread; double-click recentres.`;
 }
 function v3BuildGlobal(){
  if(!v3Init()){$('v3msg').hidden=false;$('v3msg').textContent='The 3D view needs WebGL and could not start in this browser.';return}
@@ -1169,7 +1191,7 @@ function v3BuildGlobal(){
   const mx=d3.mean(pts,n=>(n.tx-cx)*k),mz=d3.mean(pts,n=>(n.ty-cy)*k),r=Math.max(38,d3.max(pts,n=>Math.hypot((n.tx-cx)*k-mx,(n.ty-cy)*k-mz))+34);
   const d=new T.Mesh(new T.CircleGeometry(r,64),new T.MeshBasicMaterial({color:0x9cc3e6,transparent:true,opacity:.07,side:T.DoubleSide,depthWrite:false}));d.rotation.x=-Math.PI/2;d.position.set(mx,.5,mz);G.add(d);
   G.add(new T.Line(new T.BufferGeometry().setFromPoints(d3.range(65).map(i=>new T.Vector3(mx+r*Math.cos(i/64*2*Math.PI),.6,mz+r*Math.sin(i/64*2*Math.PI)))),new T.LineBasicMaterial({color:0x9cc3e6,transparent:true,opacity:.3})));
-  const a=new T.Object3D();a.position.set(mx,0,mz+r+10);G.add(a);R.anchors.push({obj:a,key:'c'+c,text:c,cls:'ctry',dy:0})});
+  const a=new T.Object3D();a.position.set(mx,0,mz+r+10);G.add(a);R.anchors.push({obj:a,key:'c'+c,text:c,cls:'ctry',dy:0,pri:1.5})});
  // each conglomerate stands on a stem as tall as the number of entities under it
  const geo=v3Geo('conglomerate');R.anim=[];const start=MOTION.reduced?1:0;
  const wrap=new Map();
@@ -1183,14 +1205,13 @@ function v3BuildGlobal(){
   R.anim.push({m,from:m.position.clone(),to:p,delay:Math.random()*300});{const hp=new T.Mesh(new T.SphereGeometry(5.5,8,6),new T.MeshBasicMaterial({visible:false}));hp.name='hit';m.add(hp)}G.add(m);R.meshes.push(m)});
  // links between the tops of the stems, brighter for more relationships
  const tint=d3.interpolateRgb('#4d5d74','#e6eef8');
- R.links=scene.glinks.map(l=>({s:wrap.get(l.a),t:wrap.get(l.b),col:new T.Color(tint(l.n/scene.gmax)).getHex(),n:l.n}));
- const pos=[],col=[];R.links.forEach(l=>{const a=R.meshes.find(m=>m.userData.n===l.s).position,b=R.meshes.find(m=>m.userData.n===l.t).position;pos.push(a.x,a.y,a.z,b.x,b.y,b.z);const c=new T.Color(l.col);col.push(c.r,c.g,c.b,c.r,c.g,c.b)});
- const lg=new T.BufferGeometry();lg.setAttribute('position',new T.Float32BufferAttribute(pos,3));lg.setAttribute('color',new T.Float32BufferAttribute(col,3));
- R.lineMat=new T.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.7});R.lines=new T.LineSegments(lg,R.lineMat);G.add(R.lines);
+ R.links=scene.glinks.map(l=>({s:wrap.get(l.a),t:wrap.get(l.b),col:new T.Color(tint(l.n/scene.gmax)).getHex(),n:l.n,d:l}));
+ const homeOf=new Map(R.meshes.map(m=>[m.userData.n,R.anim.find(a=>a.m===m).to]));R.home=homeOf;
+ v3Lines(G,R.links,w=>homeOf.get(w),l=>l.col,()=>'official');R.arrows=null;R.orbs=[];R.pre=null;
  R.t0=performance.now();
- R.orb.tgt.set(0,120,0);R.orb.dist=1250;R.orb.ph=1.08;V3.place();
- v3Colors();v3Labels();
- $('note').innerHTML=`3D: each conglomerate stands on a stem as tall as the number of entities under it, grouped on country plates. lines join groups with 12 or more relationships; brighter lines carry more. drag to turn, scroll to zoom; select for its card, double-click to open its network.`;
+ R.orb.tgt.set(0,120,0);R.orb.dist=1250;R.orb.ph=1.08;V3.place();R.hk=null;
+ v3Sync();
+ $('note').innerHTML=`3D: each conglomerate stands on a stem as tall as the number of entities under it, grouped on country plates. lines join groups with 12 or more relationships; brighter lines carry more. Hover a conglomerate for the entities under it, or a line for what two networks share; select for its card; double-click to open its network.`;
 }
 function v3Marks(){ // orange halo on pinned entities
  const R=V3.r;if(!R||!R.meshes)return;const T=R.T;
@@ -1198,21 +1219,31 @@ function v3Marks(){ // orange halo on pinned entities
   if(st.pins.includes(m.userData.n.id)){const h=new T.Mesh(new T.TorusGeometry(6.6,.45,6,32),new T.MeshBasicMaterial({color:0xff8c00}));h.name='pin';h.rotation.x=Math.PI/2;m.add(h)}});
  V3.dirty=true;
 }
-function v3Colors(){ // hover dims everything not touching the hovered entity
- const R=V3.r;if(!R||!R.lines)return;const T=R.T,h=R.hover,col=R.lines.geometry.attributes.color;
- const dim=new T.Color(0x56657a);
- R.links.forEach((l,i)=>{const on=!h||l.s===h||l.t===h,c=on?new T.Color(l.col??REL_HEX[l.r.t]):dim;col.setXYZ(2*i,c.r,c.g,c.b);col.setXYZ(2*i+1,c.r,c.g,c.b)});
- col.needsUpdate=true;R.lineMat.opacity=h?.9:.7;
- const near=new Set();if(h)R.links.forEach(l=>{if(l.s===h)near.add(l.t);if(l.t===h)near.add(l.s)});
+function v3Colors(){v3Sync()}
+function v3Sync(){ // mirror the flat map's focus: what is lit, the arrows on it, the ring in focus, and the labels
+ const R=V3.r;if(!R||!R.segs||!scene)return;const T=R.T,fx=scene.fx||null,dim=new T.Color(0x4d5b70);
+ const hotL=l=>!fx||(R.global?fx.hot.has(l.d):fx.hot.has(l.r.i));
+ R.segs.forEach(seg=>{const c=seg.geometry.attributes.color;seg.userData.links.forEach((l,i)=>{const x=hotL(l)?new T.Color(R.global?l.col:REL_HEX[l.r.t]):dim;c.setXYZ(2*i,x.r,x.g,x.b);c.setXYZ(2*i+1,x.r,x.g,x.b)});c.needsUpdate=true;seg.material.opacity=fx?.9:.75});
  const lty=st.lens&&st.lens.index.types.length&&!R.global?new Set(st.lens.index.types):null;
- R.meshes.forEach(m=>{const n=m.userData.n,on=(!h||n===h||near.has(n))&&!(lty&&!lty.has(n.e.t));m.material.color.setHex(on?0xf2f6fb:0x5d6b80);m.material.emissive&&m.material.emissive.setHex(n===h?0x334455:0)});
- V3.dirty=true;
+ R.meshes.forEach(m=>{const n=m.userData.n,on=(!fx||fx.on.has(R.global?n.net:n.id))&&!(lty&&!lty.has(n.e.t));m.material.color.setHex(on?0xf2f6fb:0x56647a)});
+ // direction chevrons on relationships in focus, as on the flat map
+ if(R.arrows){R.arrows.clear();if(fx&&fx.hot.size<=240){V3.cone=V3.cone||new T.ConeGeometry(1.5,4.5,6).rotateZ(-Math.PI/2);
+  R.links.filter(l=>fx.hot.has(l.r.i)).forEach(l=>{const a=R.meshes.find(m=>m.userData.n===l.s),b=R.meshes.find(m=>m.userData.n===l.t);if(!a||!b)return;
+   const c=new T.Mesh(V3.cone,new T.MeshBasicMaterial({color:REL_HEX[l.r.t]}));const A=a.userData.home,B=b.userData.home;c.position.copy(A).lerp(B,.5);
+   c.quaternion.setFromUnitVectors(new T.Vector3(1,0,0),B.clone().sub(A).normalize());R.arrows.add(c)})}}
+ // the degree in focus from the ring legend lights its orb
+ (R.orbs||[]).forEach((m,d)=>{if(!m)return;const[r0,f0]=m.userData.base,hi=fx&&fx.ring===d;m.material.uniforms.rim.value=hi?Math.min(1,r0*1.7):r0;m.material.uniforms.fill.value=hi?f0*2.4:f0});
+ v3Marks();v3Labels();V3.dirty=true;
 }
 function v3Labels(){
- const R=V3.r;if(!R)return;const box=$('v3labels');
+ const R=V3.r;if(!R||!scene)return;const box=$('v3labels'),fx=scene.fx||null;
  let want;
- if(R.global)want=R.meshes.map(m=>({obj:m,key:'e'+m.userData.n.id,text:m.userData.n.e.name,cls:m.userData.n===R.hover?'o':'g',dy:7*m.userData.sc,pri:m.userData.n===R.hover?2:1})).concat(R.anchors||[]);
- else want=R.meshes.filter(m=>{const id=m.userData.n.id;return id===st.origin||st.pins.includes(id)||m.userData.n===R.hover}).map(m=>({obj:m,key:'e'+m.userData.n.id,text:m.userData.n.e.name,cls:m.userData.n.id===st.origin?'o':'',dy:7*m.userData.sc}));
+ if(R.global){const gt=new Map(((fx&&fx.gtags)||[]).filter(t=>t.net!=null).map(t=>[t.net,t.text]));
+  want=R.meshes.map(m=>{const n=m.userData.n,t=gt.get(n.net);return{obj:m,key:'e'+n.id,text:t||n.e.name,cls:t?'o':'g',dy:7*m.userData.sc,pri:t?2:1}}).concat(R.anchors||[]);
+  ((fx&&fx.gtags)||[]).filter(t=>t.mid).forEach(t=>{const a=R.home.get(R.links.find(l=>l.d===t.mid).s),b=R.home.get(R.links.find(l=>l.d===t.mid).t);if(!R.midA)R.midA=new R.T.Object3D();R.midA.position.copy(a).lerp(b,.5);want.push({obj:R.midA,key:'mid',text:t.text,cls:'o',dy:0,pri:3})})}
+ else{const tg=new Set((fx&&fx.tags)||[]);
+  want=R.meshes.filter(m=>{const id=m.userData.n.id;return id===st.origin||st.pins.includes(id)||tg.has(id)||(R.pre&&R.pre.has(id))})
+   .map(m=>{const n=m.userData.n,f=n.id===st.origin||tg.has(n.id)||st.pins.includes(n.id);return{obj:m,key:'e'+n.id,text:n.e.name,cls:n.id===st.origin?'o':f?'t':'p',dy:7*m.userData.sc,pri:n.id===st.origin?3:f?2:1}})}
  box.innerHTML=want.map(l=>`<span data-k="${l.key}" class="${l.cls}">${esc(l.text)}</span>`).join('');
  R.lab=want;V3.dirty=true;
 }
@@ -1226,8 +1257,9 @@ function v3Frame(){
    a.m.position.set(x*cs-z*sn,a.from.y+(a.to.y-a.from.y)*e,x*sn+z*cs)});
   if(!live){R.anim.forEach(a=>a.m.position.copy(a.to));R.anim=[]}V3.dirty=true;
   // lines follow their ends
-  const p=R.lines.geometry.attributes.position;R.links.forEach((l,i)=>{const a=R.meshes.find(m=>m.userData.n===l.s),b=R.meshes.find(m=>m.userData.n===l.t);if(a&&b){p.setXYZ(2*i,a.position.x,a.position.y,a.position.z);p.setXYZ(2*i+1,b.position.x,b.position.y,b.position.z)}});
-  p.needsUpdate=true;R.lineMat.opacity=live?.25:(R.hover?.9:.7);
+  if(!R.byN)R.byN=new Map();R.byN.clear();R.meshes.forEach(m=>R.byN.set(m.userData.n,m));
+  R.links.forEach(l=>{const[seg,i]=R.lpos.get(l)||[];const a=R.byN.get(l.s),b=R.byN.get(l.t);if(seg&&a&&b){const p=seg.geometry.attributes.position;p.setXYZ(2*i,a.position.x,a.position.y,a.position.z);p.setXYZ(2*i+1,b.position.x,b.position.y,b.position.z)}});
+  R.segs.forEach(seg=>{seg.geometry.attributes.position.needsUpdate=true;if(seg.userData.dashed)seg.computeLineDistances();seg.material.opacity=live?.25:(scene&&scene.fx?.9:.75)});
  }
  if(!V3.dirty)return;V3.dirty=false;
  R.ren.render(R.sc,R.cam);
@@ -1236,15 +1268,15 @@ function v3Frame(){
  (R.lab||[]).forEach(l=>{const el=$('v3labels').querySelector(`[data-k="${l.key}"]`);if(!el)return;
   const v=l.obj.getWorldPosition(new R.T.Vector3());v.y+=l.dy||0;v.project(R.cam);
   el.style.transform=`translate(${(v.x*.5+.5)*w}px,${(-v.y*.5+.5)*h}px) translate(-50%,-100%)`;el.hidden=v.z>1;l.z=v.z});
- if(R.global){ // keep the nearest or hovered label where two collide
-  const els=(R.lab||[]).map(l=>({l,el:$('v3labels').querySelector(`[data-k="${l.key}"]`)})).filter(x=>x.el&&!x.el.hidden&&x.l.cls!=='ctry');
+ { // keep the nearest or focused label where two collide
+  const els=(R.lab||[]).map(l=>({l,el:$('v3labels').querySelector(`[data-k="${l.key}"]`)})).filter(x=>x.el&&!x.el.hidden);
   els.sort((a,b)=>(b.l.pri||0)-(a.l.pri||0)||a.l.z-b.l.z);const kept=[];
   els.forEach(x=>{const r=x.el.getBoundingClientRect();if(kept.some(k=>!(r.right<k.left-4||r.left>k.right+4||r.bottom<k.top-2||r.top>k.bottom+2)))x.el.hidden=true;else kept.push(r)});
  }
 }
 function toggle3d(force){
  const on=force??!V3.on;
- V3.on=on;$('v3').hidden=!on;const b=$('v3Btn');b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'back to the flat map':'3D view');
+ V3.on=on;$('v3').hidden=!on;const b=$('v3Btn');b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Back to the 2D map':'3D view');b.innerHTML=on?FLATI:V3I;
  if(on){st.table=false;$('tableBtn').setAttribute('aria-pressed','false');renderTable();v3Build();$('v3').focus()}
  else{delete $('note').dataset.base;scene&&scene.showThread&&st.pins.length?scene.showThread():st._hl&&st._hl(st.sel||null)}
 }
