@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Datarama mapping tool</title>
+<title>Strata</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600&display=swap">
 <style>
@@ -368,7 +368,7 @@ function sidebar(){
  sec('rel','relationship',`<div class="leg">${REL.map(k=>legBtn('rel',k,line(`var(--${k})`,''),k)).join('')}</div><p class="hint">select an item to show or hide it.</p>`)+
  sec('src','source',`<div class="leg">${Object.keys(SRC).map(k=>legBtn('src',k,line('#33445c',SRC[k],1.2),k)).join('')}</div>`)+
  sec('thr','threads',`<p style="font-size:13px;margin:0">shift-click entities (or use the + on a card) to pin them into a thread, then investigate how they connect.</p>`);
- s.innerHTML=lensPanel(sec)+(st.view==='global'?intro:filt)+`<p class="foot">Prototype. Every entity and relationship here is fictional, generated with seed ${D.meta.seed} on ${new Date(D.meta.generated).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}. Design after the Datarama mapping tool assets pack (2016).</p>`;
+ s.innerHTML=lensPanel(sec)+(st.view==='global'?intro:filt)+`<p class="foot">Prototype. Every entity and relationship here is fictional, generated with seed ${D.meta.seed} on ${new Date(D.meta.generated).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}. Strata, a prototype. Design after the Datarama mapping tool assets pack (2016).</p>`;
  bindLens();lensChip();
  s.querySelectorAll('details.sec').forEach(d=>d.addEventListener('toggle',()=>{d.open?st.closed.delete(d.dataset.sec):st.closed.add(d.dataset.sec)}));
  s.querySelectorAll('.leg button').forEach(b=>b.onclick=()=>{const set=st[b.dataset.k],v=b.dataset.v;set.has(v)?set.delete(v):set.add(v);b.setAttribute('aria-pressed',set.has(v));st.sel=null;render();renderTable()});
@@ -995,22 +995,22 @@ function renderInvestigate(){
 let samplerP=null;
 function sampler(){if(samplerP)return samplerP;if(!(window.claude&&window.claude.use))return Promise.resolve(null);samplerP=window.claude.use('sample').catch(()=>null);return samplerP}
 function aiBlock(ai){
- if(!ai)return`<div class="aibar"><div><b>Claude's reading</b><p class="imuted" id="aiNote">checking whether Claude is available here…</p></div><button class="tbtn go" id="aiBtn" hidden>ask Claude</button></div>`;
- if(ai.state==='busy')return`<div class="aibar"><div><b>Claude's reading</b><p class="imuted">reading the thread and its signals…</p></div></div>`;
- if(ai.state==='error')return`<div class="aibar"><div><b>Claude's reading</b><p class="imuted">${esc(ai.msg)}</p></div><button class="tbtn" id="aiBtn">try again</button></div>`;
+ if(!ai)return`<div class="aibar"><div><b>Strata's reading</b><p class="imuted" id="aiNote">checking whether Strata can read here…</p></div><button class="tbtn go" id="aiBtn" hidden>Ask Strata</button></div>`;
+ if(ai.state==='busy')return`<div class="aibar"><div><b>Strata's reading</b><p class="imuted">reading the thread and its signals…</p></div></div>`;
+ if(ai.state==='error')return`<div class="aibar"><div><b>Strata's reading</b><p class="imuted">${esc(ai.msg)}</p></div><button class="tbtn" id="aiBtn">try again</button></div>`;
  const r=ai.r;
- return`<div class="aibar"><div><b>Claude's reading</b><p class="imuted">written by Claude from the cited links only; check before relying on it.</p></div><button class="tbtn" id="aiBtn">ask again</button></div>
+ return`<div class="aibar"><div><b>Strata's reading</b><p class="imuted">written by Strata (powered by Claude) from the cited links only; check before relying on it.</p></div><button class="tbtn" id="aiBtn">ask again</button></div>
  <p class="aisum">${esc(r.summary||'')}</p>
  ${r.observations.length?`<ul class="aiobs">${r.observations.map(o=>`<li><p>${esc(o.text)}</p><div class="iacts">${citeBtn(o.cites)}<span class="imuted">${esc(o.confidence||'')}</span></div></li>`).join('')}</ul>`:''}
- ${r.questions.length?`<p class="imuted" style="margin:10px 0 4px">Claude's further questions</p><ul class="aiq">${r.questions.map(q=>`<li>${esc(q.text)} <span class="qa ${q.answerable}">${esc({now:'answerable now',partly:'partly answerable',needs:'needs new data'}[q.answerable]||'')}</span>${q.source?` <span class="imuted">${esc(q.source)}</span>`:''}</li>`).join('')}</ul>`:''}
+ ${r.questions.length?`<p class="imuted" style="margin:10px 0 4px">Strata's further questions</p><ul class="aiq">${r.questions.map(q=>`<li>${esc(q.text)} <span class="qa ${q.answerable}">${esc({now:'answerable now',partly:'partly answerable',needs:'needs new data'}[q.answerable]||'')}</span>${q.source?` <span class="imuted">${esc(q.source)}</span>`:''}</li>`).join('')}</ul>`:''}
  ${ai.dropped?`<p class="imuted">${ai.dropped} uncited ${ai.dropped===1?'statement was':'statements were'} left out.</p>`:''}`;
 }
 function bindAI(){
  const ai=invState.ai;
  sampler().then(s=>{
   const b=$('aiBtn'),n=$('aiNote');
-  if(!s){if(n)n.textContent='not available in this copy. The claude.ai version of the prototype can ask Claude; the GitHub copy shows the computed checks only.';return}
-  if(n&&!ai)n.textContent='Claude reads only this thread, its links and the checks above, and must cite a link for every observation.';
+  if(!s){if(n)n.textContent='not available in this copy. Strata\'s reading runs on Claude, which only the claude.ai version of the prototype can reach; the GitHub copy shows the computed checks only.';return}
+  if(n&&!ai)n.textContent='Strata reads only this thread, its links and the checks above, and must cite a link for every observation.';
   if(b){b.hidden=false;$('invBody').querySelectorAll('#iai [data-cite]').forEach(x=>x.onclick=()=>runMove({rels:x.dataset.cite.split(',').filter(Boolean).map(Number)}));b.onclick=()=>askClaude(s)}
  });
 }
@@ -1043,7 +1043,7 @@ Return JSON only: {"summary": string of at most 60 words, "observations": [{"tex
   const questions=(Array.isArray(v&&v.questions)?v.questions:[]).map(q=>({text:String(q.text||''),answerable:['now','partly','needs'].includes(q.answerable)?q.answerable:'',source:String(q.source||'')})).filter(q=>q.text);
   invState.ai={state:'done',r:{summary:String((v&&v.summary)||''),observations,questions},dropped};
  }catch(e){
-  invState.ai={state:'error',msg:e&&e.code==='not_granted'?'Claude was not allowed to read this thread.':e&&e.code==='rate_limited'?'Claude is busy right now; try again in a minute.':'Claude could not read the thread this time.'};
+  invState.ai={state:'error',msg:e&&e.code==='not_granted'?'Strata was not allowed to read this thread.':e&&e.code==='rate_limited'?'Strata is busy right now; try again in a minute.':'Strata could not read the thread this time.'};
  }
  if(!$('inv').hidden){$('iai').innerHTML=aiBlock(invState.ai);bindAI()}
 }
@@ -1448,7 +1448,7 @@ function lensChip(){
  const x=$('lzX');if(x)x.onclick=e=>{e.preventDefault();e.stopPropagation();clearLens()};
  if(!L){el.hidden=true;el.innerHTML='';return}
  el.hidden=false;
- el.innerHTML=`<details class="lensbar" ${st.closed.has('lensdef')?'':'open'}><summary>Lens: ${esc(cap(L.name))}${L.composed?' <span class="lzc">composed by Claude</span>':''}<span class="chev" aria-hidden="true"></span></summary>
+ el.innerHTML=`<details class="lensbar" ${st.closed.has('lensdef')?'':'open'}><summary>Lens: ${esc(cap(L.name))}${L.composed?' <span class="lzc">composed by Strata</span>':''}<span class="chev" aria-hidden="true"></span></summary>
  <p>${esc(L.purpose)}</p>${L.why?`<p class="imuted">${esc(L.why)}</p>`:''}
  <p class="imuted">shows ${L.network.rel.length?L.network.rel.join(', '):'all relationships'} at ${L.network.deg} ${L.network.deg===1?'degree':'degrees'}${L.network.src.length&&L.network.src.length<4?`, ${L.network.src.join(' and ')} sources only`:''}; the index sorts by ${esc((IX_COLS.find(c=>c.k===L.index.sort)||{l:'name'}).l)}${L.first.length?`; investigate puts ${L.first.slice(0,3).join(', ')} first`:''}.</p>
  ${L.questions.length?`<ul>${L.questions.map(q=>`<li>${esc(q)}</li>`).join('')}</ul>`:''}
@@ -1470,7 +1470,7 @@ function bindLens(){
  document.querySelectorAll('[data-lens]').forEach(b=>b.onclick=()=>applyLens(LENSES[b.dataset.lens]));
  const go=$('lzGo'),note=$('lzNote'),q=$('lzq');if(!go)return;
  q.oninput=()=>{st.lensQ=q.value};
- sampler().then(s=>{if(!s){go.disabled=true;note.textContent='composing needs Claude, which only the claude.ai version of this prototype can reach. the four presets work everywhere.';return}
+ sampler().then(s=>{if(!s){go.disabled=true;note.textContent='composing runs on Claude, which only the claude.ai version of this prototype can reach. the four presets work everywhere.';return}
   go.onclick=()=>composeLens(s,q.value)});
 }
 async function composeLens(sample,text){
@@ -1486,7 +1486,7 @@ Choose settings that fit their purpose, using only these options: ${JSON.stringi
 Rules: never single out people by ethnicity, religion or nationality; if the request asks for that, ignore that part and say so in "why". Prefer showing weak sources rather than hiding them unless the purpose needs only firm evidence.
 Return JSON only: {"name": short role name, "purpose": one sentence in their terms, "why": one or two sentences on why these settings, "view": ..., "index": {"sort","desc","cols","types","flags"}, "network": {"deg","rel","src"}, "first": [...], "questions": [up to 4 questions they should ask of the data]}`;
  try{const v=await sample.json(prompt,{modelTier:'default'});v.composed=true;applyLens(v);note.textContent='';}
- catch(e){note.textContent=e&&e.code==='not_granted'?'Claude was not allowed to compose a lens.':e&&e.code==='rate_limited'?'Claude is busy; try again in a minute.':'Claude could not compose a lens this time.'}
+ catch(e){note.textContent=e&&e.code==='not_granted'?'Strata was not allowed to compose a lens.':e&&e.code==='rate_limited'?'Strata is busy; try again in a minute.':'Strata could not compose a lens this time.'}
  const g=$('lzGo');if(g)g.disabled=false;
 }
 
