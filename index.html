@@ -149,30 +149,60 @@ details.sec>summary:focus-visible{outline:2px solid var(--accent);outline-offset
 .tv{flex-basis:100%;margin-left:14px;color:var(--muted);font-size:11.5px}
 .card .ic button[data-pin]{height:32px}
 .inv{position:absolute;inset:0;overflow:auto;z-index:8;background:var(--map);padding:22px 88px 40px 28px}
-.inv h2{font-size:24px;font-weight:300;margin:14px 0 6px}
-.inv h3{font-size:15px;font-weight:500;margin:0 0 10px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
-.inv h4{font-size:14px;font-weight:500;margin:0 0 4px;display:flex;gap:8px;align-items:baseline;justify-content:space-between}
+.inv{font-size:16px;line-height:1.5}
+.inv h2{font-size:30px;font-weight:600;margin:16px 0 8px;line-height:1.2}
 .inv p{margin:0}
-.imuted{color:var(--muted);font-size:12.5px;font-weight:400}
-.ipins{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
-.ipin{display:inline-flex;gap:6px;align-items:center;border:1px solid #ff8c00;padding:2px 8px;font-size:12.5px}
-.igrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.8fr);gap:22px;margin-top:18px}
-@media(max-width:1180px){.igrid{grid-template-columns:minmax(0,1fr)}}
-.obs{background:var(--strip);padding:12px 14px;margin-bottom:10px;box-shadow:0 3px 10px #0003;font-size:13.5px}
-.obs p{color:#dbe4f0}
-.conf{font-size:11px;border:1px solid var(--k);color:var(--k);padding:0 6px;white-space:nowrap;border-radius:2px}
-.iacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.chk{font-size:13px;color:#dbe4f0;margin-top:6px}.chk summary{cursor:pointer;color:var(--muted);min-height:32px;display:flex;align-items:center}
-.chk ul{margin:4px 0 6px;padding-left:18px}
-.qs{margin:0;padding-left:20px;font-size:13.5px}.qs li{margin-bottom:12px;color:#dbe4f0}
-.qmeta{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px;font-size:12px;color:#c9d6e8}
-.qa{font-size:11px;padding:0 6px;border-radius:2px;white-space:nowrap}
+.imuted{color:var(--muted);font-size:14px;font-weight:400}
+.ipins{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
+.ipin{display:inline-flex;gap:7px;align-items:center;border:1px solid #ff8c00;padding:3px 10px;font-size:14px}
+.inv .tbtn{font-size:14px;min-height:36px;padding:0 14px}
+.ihead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.askw{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none;margin-top:16px}
+.askw .btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.askw small{color:var(--muted);font-size:12.5px;text-align:right;max-width:26ch;line-height:1.35}
+.itiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0 0;max-width:1200px}
+.itile{background:var(--strip);padding:14px 16px;border-radius:4px}
+.itile b{display:block;font-size:30px;font-weight:300;line-height:1.1;font-variant-numeric:tabular-nums}
+.itile span{font-size:13.5px;color:var(--muted)}
+.iai{background:var(--panel);border-left:3px solid #ff8c00;padding:16px 20px;margin-top:18px;max-width:1200px}
+.iai h3{font-size:17px;font-weight:600;margin:0 0 4px}
+.aisum{margin:10px 0 4px!important;font-size:16px;color:#fff;max-width:68ch}
+.aiobs,.aiq{margin:10px 0 0;padding-left:18px;font-size:15px;color:#dbe4f0;max-width:68ch}.aiobs li,.aiq li{margin-bottom:10px}
+.icols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:20px;max-width:1200px}
+@media(max-width:1000px){.icols{grid-template-columns:1fr}.itiles{grid-template-columns:repeat(3,1fr)}}
+details.sx>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:40px}
+details.sx>summary::-webkit-details-marker{display:none}
+details.sx>summary h3{font-size:30px;font-weight:600;margin:0;flex:1;line-height:1.2}
+details.sx>summary .chev{width:10px;height:10px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);flex:none;margin:0 6px 4px 0;transition:transform .15s}
+details.sx:not([open])>summary .chev{transform:rotate(-45deg);margin:0 6px 0 0}
+details.sx>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sxsub{color:var(--muted);font-size:14.5px;margin:2px 0 14px!important}
+.obsf{background:#1d2430;border-radius:6px;padding:22px 22px 12px;box-shadow:inset 0 0 0 1px #2c3747}
+.obs{background:#2a3446;border:1px solid #3a4760;border-left:3px solid var(--k,#3ecf8e);border-radius:4px;padding:18px 20px;margin-bottom:14px;box-shadow:0 2px 8px #0002}
+.obs .oh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.obs h4{font-size:18px;font-weight:600;margin:0;line-height:1.3}
+.obs p{color:#dbe4f0;margin:8px 0 0;max-width:65ch}
+.obs .why{font-size:14px;color:var(--muted);margin-top:10px}
+.conf{font-size:12px;background:var(--k);color:#13171f;padding:1px 8px;white-space:nowrap;border-radius:2px;font-weight:500}
+.iacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chk{font-size:14px;color:#dbe4f0;margin:2px 0 8px}.chk summary{cursor:pointer;color:var(--muted);min-height:36px;display:flex;align-items:center}
+.chk ul{margin:4px 0 6px;padding-left:20px}
+.dd{padding:22px 4px 10px}
+.dd details.sx>summary h3{font-size:22px;color:#c3cfdf}
+.ddl{list-style:none;margin:0;padding:0}
+.ddl li{display:grid;grid-template-columns:20px 1fr;gap:10px;padding:12px 0;border-top:1px solid #34404f}
+.ddl li:first-child{border-top:0}
+.ddl input{width:17px;height:17px;margin:4px 0 0;accent-color:#9fb2cb}
+.ddl label{font-size:15px;color:#c9d4e3;cursor:pointer}
+.ddl li.done label{text-decoration:line-through;color:var(--muted)}
+.qmeta{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:6px;font-size:12.5px;color:#c9d6e8;opacity:.9}
+.qa{font-size:12px;padding:1px 8px;border-radius:2px;white-space:nowrap;font-weight:500}
 .qa.now{background:#3ecf8e;color:#13171f}.qa.partly{background:#ffb547;color:#13171f}.qa.needs{border:1px solid #9fb2cb;color:#c9d6e8}
-.mv{list-style:none;padding:0;margin:0 0 10px;display:grid;gap:8px}
-.iai{background:var(--panel);border-left:3px solid #ff8c00;padding:12px 14px;margin-top:14px}
-.aibar{display:flex;gap:14px;align-items:flex-start;justify-content:space-between}
-.aisum{margin:10px 0 4px!important;font-size:14.5px;color:#fff;max-width:75ch}
-.aiobs,.aiq{margin:8px 0 0;padding-left:18px;font-size:13.5px;color:#dbe4f0}.aiobs li{margin-bottom:10px}
+.imoves{border-top:1px solid var(--line);margin-top:30px;padding-top:18px;max-width:1200px}
+.imoves h3{font-size:14px;font-weight:500;color:var(--muted);margin:0 0 10px}
+.imoves .btns{display:flex;flex-wrap:wrap;gap:8px}
+.imoves .imuted{margin-top:10px}
+@media(max-width:600px){.ihead{flex-direction:column}.askw{align-items:flex-start;margin-top:0}.askw small{text-align:left}.itile b{font-size:24px}.itile span{font-size:12px}.obsf{padding:16px 12px 8px}details.sx>summary h3{font-size:24px}}
 @media(max-width:860px){.inv{padding:16px 64px 40px 12px}}
 .v3{position:absolute;inset:0;z-index:5;background:radial-gradient(ellipse at 50% 40%,#2f3b52,#222a37 75%);outline:none}
 .v3 canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
@@ -285,7 +315,7 @@ td.na{color:#5d6b80}
   <div class="v3" id="v3" hidden tabindex="0" role="application" aria-label="3D network: drag or use arrow keys to turn, plus and minus to zoom"><canvas id="v3c"></canvas><div id="v3labels" class="v3l"></div><p id="v3msg" class="imuted" hidden></p></div>
   <section class="idx" id="idx" hidden aria-label="index"></section>
   <div class="tbl" id="tbl" hidden></div>
-  <section class="inv" id="inv" hidden aria-label="investigate"><button id="invBack" class="tbtn">← back to the map</button><div id="invBody"></div></section>
+  <section class="inv" id="inv" hidden aria-label="For your consideration"><button id="invBack" class="tbtn">← back to the map</button><div id="invBody"></div></section>
   <div class="empty" id="empty" hidden></div>
   <p class="note" id="note"></p>
   <div class="counts" id="counts"></div>
@@ -831,7 +861,7 @@ const CONF={official:{t:'firm',c:'#3ecf8e',d:'rests on official records'},media:
 const weakest=ids=>ids.reduce((w,i)=>SRC_ORDER.indexOf(Rr[i].src)>SRC_ORDER.indexOf(w)?Rr[i].src:w,'official');
 const oth=(r,id)=>r.a===id?r.b:r.a;
 const nm=id=>E[id].name;
-const yearOf=r=>{const m=/(\d{4})/.exec(r.det||'');return m?+m[1]:null};
+const yearOf=r=>{const m=/\b(19\d{2}|20\d{2})\b(?!\d)/.exec((r.det||'').replace(/#\d+/g,''));return m?+m[1]:null}; // ignore case numbers
 
 function shortest(fromIds,test,maxD,maxN=4000){ // breadth-first over the whole dataset; returns {id,rels} of the first entity passing test
  const prev=new Map(),q=[];fromIds.forEach(id=>{prev.set(id,null);q.push(id)});
@@ -966,52 +996,136 @@ function closeInvestigate(){$('inv').hidden=true;$('rkey').hidden=!!st.table||st
 function citeBtn(ids){const v=ids.filter(i=>scene&&scene.lmap&&scene.lmap.has(i)).length,n=ids.length,w=n===1?'link':'links';
  if(!v)return`<button class="tbtn" disabled title="open more degrees or show more types to bring them onto the map">${n} cited ${w} beyond this map</button>`;
  return`<button class="tbtn" data-cite="${ids.join(',')}">${v===n?`show ${n} cited ${w}`:`show ${v} of ${n} cited links on the map`}</button>`}
+const WHY={loop:'When ownership runs in a circle, no single owner sits at the top, so the beneficial owner is hard to establish.',
+ layers:'Each layer is a company that owns the next. Several layers are common in ordinary groups, and also where control is kept at a distance.',
+ shared:'People who hold roles on more than one entity can carry decisions and information between them; worth checking for conflicts of interest.',
+ political:'Closeness to a political role is a standard screening flag, not evidence of wrongdoing.',
+ broker:'An entity on every route is where the connection can be confirmed, or where it could break.',
+ litigation:'Lawsuits show where entities have been in dispute; without outcomes they say nothing about who was right.',
+ dormant:'Inactive or dissolved companies that still link others can obscure when and how assets moved.',
+ weak:'Anything that rests on these links stays unconfirmed until a registry or filing backs it up.',
+ reach:'Links across groups can be ordinary partnerships, or a sign of influence beyond one group\'s own structure.',
+ flag:'A flag means this dataset marks the entity for attention; read why before drawing conclusions.'};
+const ANS={now:'answerable now',partly:'partly answerable',needs:'needs new data'};
 function renderInvestigate(){
- const{t,sig,qs,ai}=invState;
+ const{t,sig,qs}=invState;
  const pins=t.pins.map(p=>`<span class="ipin">${icon(p.e.t,'#fff',12)}${esc(p.e.name)}</span>`).join('');
  const conf=c=>`<span class="conf" style="--k:${CONF[c].c}" title="${CONF[c].d}">${CONF[c].t}</span>`;
- const obs=sig.obs.map((o,k)=>`<article class="obs"><h4>${esc(o.title)}${conf(o.conf)}</h4><p>${esc(o.text)}</p><div class="iacts">${citeBtn(o.cites)}${o.move?`<button class="tbtn" data-move="${k}">${esc(o.move.label)}</button>`:''}</div></article>`).join('')||'<p class="imuted">nothing stood out in the ten checks.</p>';
+ const obs=sig.obs.map(o=>`<article class="obs" style="--k:${CONF[o.conf].c}"><div class="oh"><h4>${esc(o.title)}</h4>${conf(o.conf)}</div><p>${esc(o.text)}</p>${WHY[o.kind]?`<p class="why">Why it matters: ${esc(WHY[o.kind])}</p>`:''}<div class="iacts">${citeBtn(o.cites)}</div></article>`).join('')||'<p class="imuted" style="margin-bottom:12px">nothing stood out in the ten checks.</p>';
  const chk=sig.checked.length?`<details class="chk"><summary>checked, nothing found (${sig.checked.length})</summary><ul>${sig.checked.map(c=>`<li>${esc(c)}</li>`).join('')}</ul><p class="imuted">nothing recorded is not the same as nothing there: this dataset has gaps.</p></details>`:'';
- const ans={now:'answerable now',partly:'partly answerable',needs:'needs new data'};
- const qh=qs.map(q=>`<li><p>${esc(q.q)}</p><div class="qmeta"><span class="qa ${q.a}">${ans[q.a]}</span><span>${esc(q.d)}</span><span class="imuted">${esc(q.s)}</span></div></li>`).join('');
- const moves=[{label:'open one more degree',deg:true},{label:'show official sources only',official:true}].concat(t.pins.filter(p=>p.id!==st.origin).slice(0,2).map(p=>({label:`make ${p.e.name} the centre`,origin:p.id})));
- invState.moves=moves;
- const mv=moves.map((m,k)=>`<li><button class="tbtn" data-gm="${k}">${esc(m.label)}</button></li>`).join('')+`<li><button class="tbtn" data-cite="${t.rels.map(r=>r.i).join(',')}">show the thread's ${t.rels.length} links</button></li>`;
+ const ord={now:0,partly:1,needs:2},qsorted=qs.slice().sort((a,b)=>ord[a.a]-ord[b.a]);invState.qsorted=qsorted;
+ st.ddDone=st.ddDone||new Set();
+ const qh=qsorted.map((q,k)=>`<li class="${st.ddDone.has(q.q)?'done':''}"><input type="checkbox" id="dd${k}" data-q="${k}" ${st.ddDone.has(q.q)?'checked':''}><div><label for="dd${k}">${esc(q.q)}</label><div class="qmeta"><span class="qa ${q.a}">${ANS[q.a]}</span><span>${esc(q.d)}</span><span class="imuted" style="font-size:12.5px">data: ${esc(q.s)}</span></div></div></li>`).join('');
+ const moves=sig.obs.filter(o=>o.move&&o.move.pin!=null).map(o=>o.move).concat([{label:'open one more degree',deg:true},{label:'show official sources only',official:true}],t.pins.filter(p=>p.id!==st.origin).slice(0,2).map(p=>({label:`make ${p.e.name} the centre`,origin:p.id})),[{label:`show the thread's ${t.rels.length} ${t.rels.length===1?'link':'links'}`,rels:t.rels.map(r=>r.i)}]);
+ const seen=new Set();invState.moves=moves.filter(m=>!seen.has(m.label)&&seen.add(m.label));
+ const nNow=qs.filter(q=>q.a==='now').length,no=sig.obs.length,nc=sig.checked.length;
+ const tile=(n,one,many)=>`<div class="itile"><b>${n}</b><span>${n===1?one:many}</span></div>`;
+ const open=k=>st.closed.has(k)?'':' open';
  $('invBody').innerHTML=`
- <header class="ihead"><div><h2>investigate</h2><div class="ipins">${pins}</div><p class="imuted">${t.pins.length} pinned · ${t.rels.length} joining ${t.rels.length===1?'relationship':'relationships'} · computed from this prototype's fictional data</p></div></header>
- <section class="iai" id="iai">${aiBlock(ai)}</section>
- <div class="igrid">
-  <section><h3>observations <span class="imuted">${sig.obs.length} of 10 checks found something</span></h3>${obs}${chk}</section>
-  <section><h3>questions to ask next</h3><ol class="qs">${qh}</ol></section>
-  <section><h3>moves on the map</h3><ul class="mv">${mv}</ul><p class="imuted">each move closes this view and changes the map; your thread stays pinned.</p></section>
- </div>`;
- $('invBody').querySelectorAll('[data-cite]').forEach(b=>b.onclick=()=>runMove({rels:b.dataset.cite.split(',').filter(Boolean).map(Number)}));
- $('invBody').querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>runMove(sig.obs[+b.dataset.move].move));
- $('invBody').querySelectorAll('[data-gm]').forEach(b=>b.onclick=()=>runMove(moves[+b.dataset.gm]));
- bindAI();
+ <header class="ihead"><div><h2>For your consideration</h2><div class="ipins">${pins}</div><p class="imuted">${t.pins.length} pinned · ${t.rels.length} joining ${t.rels.length===1?'relationship':'relationships'} · computed from this prototype's fictional data</p></div>
+  <div class="askw"><div class="btns"><button class="tbtn" id="pdfBtn">Download fact sheet</button><button class="tbtn go" id="aiBtn" disabled>Ask Strata</button></div><small id="aiNote">Reads only this thread and cites every point</small></div></header>
+ <div class="itiles">${tile(no,'thing to look at','things to look at')}${tile(nNow,'question you can answer now','questions you can answer now')}${tile(nc,'check with nothing found','checks with nothing found')}</div>
+ <section class="iai" id="iai" hidden></section>
+ <div class="icols">
+  <section class="obsf"><details class="sx" data-sx="inv-obs"${open('inv-obs')}><summary><h3>Observations</h3><span class="chev" aria-hidden="true"></span></summary><p class="sxsub">${no} of 10 checks found something</p>${obs}${chk}</details></section>
+  <aside class="dd"><details class="sx" data-sx="inv-dd"${open('inv-dd')}><summary><h3>Deep dive</h3><span class="chev" aria-hidden="true"></span></summary><p class="sxsub">questions to take further, answerable first</p><ul class="ddl">${qh}</ul></details></aside>
+ </div>
+ <div class="imoves"><h3>Moves on the map</h3><div class="btns">${invState.moves.map((m,k)=>`<button class="tbtn" data-gm="${k}">${esc(m.label)}</button>`).join('')}</div><p class="imuted">each move closes this view and changes the map; your thread stays pinned.</p></div>`;
+ const B=$('invBody');
+ B.querySelectorAll('[data-cite]').forEach(b=>b.onclick=()=>runMove({rels:b.dataset.cite.split(',').filter(Boolean).map(Number)}));
+ B.querySelectorAll('[data-gm]').forEach(b=>b.onclick=()=>runMove(invState.moves[+b.dataset.gm]));
+ B.querySelectorAll('details.sx').forEach(d=>d.addEventListener('toggle',()=>{d.open?st.closed.delete(d.dataset.sx):st.closed.add(d.dataset.sx)}));
+ B.querySelectorAll('.ddl input').forEach(c=>c.onchange=()=>{const q=qsorted[+c.dataset.q].q;c.checked?st.ddDone.add(q):st.ddDone.delete(q);c.closest('li').classList.toggle('done',c.checked)});
+ $('pdfBtn').onclick=factSheet;
+ renderAI();bindAI();
+}
+function renderAI(){const box=$('iai');if(!box)return;const ai=invState.ai;box.hidden=!ai;box.innerHTML=ai?aiBlock(ai):'';
+ box.querySelectorAll('[data-cite]').forEach(x=>x.onclick=()=>runMove({rels:x.dataset.cite.split(',').filter(Boolean).map(Number)}));
+ const b=$('aiBtn');if(b)b.textContent=ai&&ai.state==='done'?'Ask Strata again':ai&&ai.state==='error'?'Try again':'Ask Strata';}
+
+/* ---------- fact sheet: the current view as a PDF ---------- */
+let pdfLib=null;
+function loadPdf(){if(window.jspdf)return Promise.resolve(window.jspdf);if(pdfLib)return pdfLib;
+ pdfLib=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';sc.onload=()=>ok(window.jspdf);sc.onerror=()=>{pdfLib=null;no(new Error('load'))};document.head.appendChild(sc)});return pdfLib}
+async function factSheet(){
+ const b=$('pdfBtn');const label=b.textContent;b.disabled=true;b.textContent='Preparing…';
+ try{const{jsPDF}=await loadPdf();const doc=buildSheet(jsPDF);const name=`strata-fact-sheet-${invState.t.pins.map(p=>p.e.name).join('-').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)}.pdf`;
+  try{doc.save(name)}catch(e){window.open(doc.output('bloburl'),'_blank')}
+  b.textContent='Downloaded';setTimeout(()=>{b.textContent=label;b.disabled=false},1800)}
+ catch(e){b.textContent='Could not prepare the PDF';setTimeout(()=>{b.textContent=label;b.disabled=false},2600)}
+}
+function buildSheet(jsPDF){
+ const{t,sig,qs,ai}=invState,qsorted=invState.qsorted||qs;
+ const doc=new jsPDF({unit:'mm',format:'a4'}),W=210,H=297,M=18,TW=W-2*M;let y=M;
+ const clean=x=>String(x==null?'':x).replace(/[→⟶]/g,'->').replace(/[‐‑]/g,'-').replace(/[^\x20-\x7E -ÿ–—‘’“”•·…]/g,'');
+ const ink=[24,33,48],muted=[96,110,130],line=[214,221,230];
+ const need=h=>{if(y+h>H-18){doc.addPage();y=M}};
+ const text=(s,{size=10,bold=false,color=ink,gap=1.6,indent=0,width=TW}={})=>{doc.setFont('helvetica',bold?'bold':'normal');doc.setFontSize(size);doc.setTextColor(...color);
+  const L=doc.splitTextToSize(clean(s),width-indent),lh=size*.42;L.forEach(l=>{need(lh);doc.text(l,M+indent,y+lh*.8);y+=lh});y+=gap};
+ const rule=(g=4)=>{need(g*2);y+=g/2;doc.setDrawColor(...line);doc.setLineWidth(.3);doc.line(M,y,W-M,y);y+=g};
+ const hexRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+ const tag=(label,hex,x,yy,filled=true)=>{doc.setFontSize(7.5);doc.setFont('helvetica','bold');const w=doc.getTextWidth(label)+3.2;
+  if(filled){doc.setFillColor(...hexRgb(hex));doc.rect(x,yy-3.1,w,4.2,'F');doc.setTextColor(19,23,31)}else{doc.setDrawColor(...muted);doc.rect(x,yy-3.1,w,4.2);doc.setTextColor(...muted)}
+  doc.text(label,x+1.6,yy);return w};
+ const relLine=i=>{const r=Rr[i];return`${nm(r.a)}, ${r.l}, ${nm(r.b)}${r.det?` (${r.det})`:''} · ${r.src}`};
+ const now=new Date();
+ // masthead
+ doc.setFillColor(40,50,70);doc.rect(0,0,W,12,'F');doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(255,255,255);doc.text('STRATA',M,7.8);
+ doc.setFont('helvetica','normal');doc.text('Fact sheet',W-M,7.8,{align:'right'});y=22;
+ text('For your consideration',{size:20,bold:true,gap:2});
+ text(t.pins.map(p=>`${p.e.name} (${cap(NAMES[p.e.t]||p.e.t)}${p.e.c?`, ${p.e.c}`:''})`).join(' · '),{size:11,gap:1.5});
+ text(`${t.pins.length} pinned · ${t.rels.length} joining ${t.rels.length===1?'relationship':'relationships'} · centre of the map: ${nm(st.origin)} at ${st.deg} ${st.deg===1?'degree':'degrees'} · generated ${now.toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}`,{size:8.5,color:muted,gap:1});
+ text('Computed from this prototype\'s fictional dataset. Nothing recorded is not the same as nothing there: the data has gaps.',{size:8.5,color:muted,gap:3});
+ // figures
+ const nNow=qs.filter(q=>q.a==='now').length,fig=[[sig.obs.length,sig.obs.length===1?'thing to look at':'things to look at'],[nNow,nNow===1?'question you can answer now':'questions you can answer now'],[sig.checked.length,sig.checked.length===1?'check with nothing found':'checks with nothing found']];
+ need(18);const fw=(TW-8)/3;fig.forEach(([n,l],i)=>{const x=M+i*(fw+4);doc.setFillColor(238,242,247);doc.rect(x,y,fw,15,'F');doc.setFont('helvetica','normal');doc.setFontSize(16);doc.setTextColor(...ink);doc.text(String(n),x+3,y+7);doc.setFontSize(8);doc.setTextColor(...muted);doc.text(clean(l[0].toUpperCase()+l.slice(1)),x+3,y+12)});y+=20;
+ // Strata's reading, if asked
+ if(ai&&ai.state==='done'){rule();text("Strata's reading",{size:13,bold:true,gap:1});text('Written by Strata (powered by Claude) from the cited links only; check before relying on it.',{size:8.5,color:muted,gap:2});
+  if(ai.r.summary)text(ai.r.summary,{size:10.5,gap:2});ai.r.observations.forEach(o=>{text('• '+o.text+(o.confidence?` [${o.confidence}]`:''),{size:10,indent:2,gap:1})});y+=2}
+ // observations
+ rule();text('Observations',{size:15,bold:true,gap:1});text(`${sig.obs.length} of 10 checks found something`,{size:9,color:muted,gap:3});
+ if(!sig.obs.length)text('Nothing stood out in the ten checks.',{size:10,gap:2});
+ sig.obs.forEach(o=>{need(22);const c=CONF[o.conf],y0=y;
+  doc.setFont('helvetica','bold');doc.setFontSize(11.5);const tw=TW-22;const tl=doc.splitTextToSize(clean(o.title),tw);doc.setTextColor(...ink);tl.forEach((l,i)=>doc.text(l,M+3,y+4.2+i*5));
+  tag(c.t[0].toUpperCase()+c.t.slice(1),c.c,W-M-doc.getTextWidth(c.t)-6,y+4);y+=tl.length*5+1.5;
+  text(o.text,{size:10,indent:3,gap:1.2});
+  if(WHY[o.kind])text('Why it matters: '+WHY[o.kind],{size:9,color:muted,indent:3,gap:1.2});
+  text(`Cited ${o.cites.length===1?'link':'links'}:`,{size:8.5,bold:true,color:muted,indent:3,gap:.4});
+  o.cites.slice(0,8).forEach(i=>text(relLine(i),{size:8.5,color:muted,indent:6,gap:.3}));
+  if(o.cites.length>8)text(`and ${o.cites.length-8} more`,{size:8.5,color:muted,indent:6,gap:.3});
+  doc.setDrawColor(...hexRgb(c.c));doc.setLineWidth(.8);doc.line(M,y0+1,M,Math.max(y0+6,y-1));doc.setLineWidth(.3);y+=4});
+ if(sig.checked.length){text(`Checked, nothing found (${sig.checked.length})`,{size:10,bold:true,gap:1});sig.checked.forEach(c=>text('• '+c[0].toUpperCase()+c.slice(1),{size:9,color:muted,indent:2,gap:.4}));y+=3}
+ // deep dive
+ rule();text('Deep dive',{size:15,bold:true,gap:1});text('Questions to take further, answerable first',{size:9,color:muted,gap:3});
+ qsorted.forEach(q=>{need(14);const done=st.ddDone&&st.ddDone.has(q.q);doc.setDrawColor(...muted);doc.rect(M+.5,y+1,3.2,3.2);if(done){doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(...ink);doc.text('x',M+1.3,y+3.8)}
+  text(q.q,{size:10,indent:6,gap:.8});const w=tag(ANS[q.a][0].toUpperCase()+ANS[q.a].slice(1),q.a==='now'?'#3ecf8e':'#ffb547',M+6,y+3,q.a!=='needs');
+  doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(...muted);doc.text(clean(`${q.d[0].toUpperCase()+q.d.slice(1)} · data: ${q.s}`),M+8+w,y+3);y+=7});
+ // the thread's links
+ if(t.rels.length){rule();text("The thread's relationships",{size:13,bold:true,gap:2});t.rels.slice(0,40).forEach(r=>text('• '+relLine(r.i),{size:9,indent:2,gap:.4}));if(t.rels.length>40)text(`and ${t.rels.length-40} more`,{size:9,color:muted,indent:2})}
+ // footers
+ const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(...muted);
+  doc.text('Strata · fact sheet · fictional prototype data · not a finding of wrongdoing',M,H-9);doc.text(`Page ${i} of ${n}`,W-M,H-9,{align:'right'})}
+ return doc;
 }
 
 /* ---------- a reading by Claude (claude.ai version only) ---------- */
 let samplerP=null;
 function sampler(){if(samplerP)return samplerP;if(!(window.claude&&window.claude.use))return Promise.resolve(null);samplerP=window.claude.use('sample').catch(()=>null);return samplerP}
 function aiBlock(ai){
- if(!ai)return`<div class="aibar"><div><b>Strata's reading</b><p class="imuted" id="aiNote">checking whether Strata can read here…</p></div><button class="tbtn go" id="aiBtn" hidden>Ask Strata</button></div>`;
- if(ai.state==='busy')return`<div class="aibar"><div><b>Strata's reading</b><p class="imuted">reading the thread and its signals…</p></div></div>`;
- if(ai.state==='error')return`<div class="aibar"><div><b>Strata's reading</b><p class="imuted">${esc(ai.msg)}</p></div><button class="tbtn" id="aiBtn">try again</button></div>`;
+ if(ai.state==='busy')return`<h3>Strata's reading</h3><p class="imuted">reading the thread and its signals…</p>`;
+ if(ai.state==='error')return`<h3>Strata's reading</h3><p class="imuted">${esc(ai.msg)}</p>`;
  const r=ai.r;
- return`<div class="aibar"><div><b>Strata's reading</b><p class="imuted">written by Strata (powered by Claude) from the cited links only; check before relying on it.</p></div><button class="tbtn" id="aiBtn">ask again</button></div>
+ return`<h3>Strata's reading</h3><p class="imuted">written by Strata (powered by Claude) from the cited links only; check before relying on it.</p>
  <p class="aisum">${esc(r.summary||'')}</p>
  ${r.observations.length?`<ul class="aiobs">${r.observations.map(o=>`<li><p>${esc(o.text)}</p><div class="iacts">${citeBtn(o.cites)}<span class="imuted">${esc(o.confidence||'')}</span></div></li>`).join('')}</ul>`:''}
- ${r.questions.length?`<p class="imuted" style="margin:10px 0 4px">Strata's further questions</p><ul class="aiq">${r.questions.map(q=>`<li>${esc(q.text)} <span class="qa ${q.answerable}">${esc({now:'answerable now',partly:'partly answerable',needs:'needs new data'}[q.answerable]||'')}</span>${q.source?` <span class="imuted">${esc(q.source)}</span>`:''}</li>`).join('')}</ul>`:''}
+ ${r.questions.length?`<p class="imuted" style="margin:10px 0 4px">Strata's further questions</p><ul class="aiq">${r.questions.map(q=>`<li>${esc(q.text)} <span class="qa ${q.answerable}">${esc(ANS[q.answerable]||'')}</span>${q.source?` <span class="imuted">${esc(q.source)}</span>`:''}</li>`).join('')}</ul>`:''}
  ${ai.dropped?`<p class="imuted">${ai.dropped} uncited ${ai.dropped===1?'statement was':'statements were'} left out.</p>`:''}`;
 }
 function bindAI(){
- const ai=invState.ai;
  sampler().then(s=>{
-  const b=$('aiBtn'),n=$('aiNote');
-  if(!s){if(n)n.textContent='not available in this copy. Strata\'s reading runs on Claude, which only the claude.ai version of the prototype can reach; the GitHub copy shows the computed checks only.';return}
-  if(n&&!ai)n.textContent='Strata reads only this thread, its links and the checks above, and must cite a link for every observation.';
-  if(b){b.hidden=false;$('invBody').querySelectorAll('#iai [data-cite]').forEach(x=>x.onclick=()=>runMove({rels:x.dataset.cite.split(',').filter(Boolean).map(Number)}));b.onclick=()=>askClaude(s)}
+  const b=$('aiBtn'),n=$('aiNote');if(!b)return;
+  if(!s){b.disabled=true;b.title='Strata\'s reading runs on Claude, which only the claude.ai version of the prototype can reach';if(n)n.textContent='Available in the claude.ai version; this copy shows the computed checks';return}
+  b.disabled=invState.ai&&invState.ai.state==='busy';b.onclick=()=>askClaude(s);
  });
 }
 async function askClaude(sample){
@@ -1035,7 +1149,7 @@ Rules:
 - Prefer connections across signals that the separate checks do not state on their own.
 - Where the data cannot answer something, say so and name the kind of source that would.
 Return JSON only: {"summary": string of at most 60 words, "observations": [{"text": string, "cites": [relationship ids], "confidence": "firm" | "reported" | "check"}] (at most 4), "questions": [{"text": string, "answerable": "now" | "partly" | "needs", "source": string}] (at most 4)}`;
- invState.ai={state:'busy'};$('iai').innerHTML=aiBlock(invState.ai);
+ invState.ai={state:'busy'};renderAI();$('aiBtn').disabled=true;
  try{
   const v=await sample.json(prompt,{modelTier:'default'});
   const ok=new Set(rels.map(r=>r.id));let dropped=0;
@@ -1045,7 +1159,7 @@ Return JSON only: {"summary": string of at most 60 words, "observations": [{"tex
  }catch(e){
   invState.ai={state:'error',msg:e&&e.code==='not_granted'?'Strata was not allowed to read this thread.':e&&e.code==='rate_limited'?'Strata is busy right now; try again in a minute.':'Strata could not read the thread this time.'};
  }
- if(!$('inv').hidden){$('iai').innerHTML=aiBlock(invState.ai);bindAI()}
+ if(!$('inv').hidden){renderAI();bindAI()}
 }
 
 /* ---------- 3D view: the open network as stacked degree plates, entities as volumetric shapes ---------- */
@@ -1450,7 +1564,7 @@ function lensChip(){
  el.hidden=false;
  el.innerHTML=`<details class="lensbar" ${st.closed.has('lensdef')?'':'open'}><summary>Lens: ${esc(cap(L.name))}${L.composed?' <span class="lzc">composed by Strata</span>':''}<span class="chev" aria-hidden="true"></span></summary>
  <p>${esc(L.purpose)}</p>${L.why?`<p class="imuted">${esc(L.why)}</p>`:''}
- <p class="imuted">shows ${L.network.rel.length?L.network.rel.join(', '):'all relationships'} at ${L.network.deg} ${L.network.deg===1?'degree':'degrees'}${L.network.src.length&&L.network.src.length<4?`, ${L.network.src.join(' and ')} sources only`:''}; the index sorts by ${esc((IX_COLS.find(c=>c.k===L.index.sort)||{l:'name'}).l)}${L.first.length?`; investigate puts ${L.first.slice(0,3).join(', ')} first`:''}.</p>
+ <p class="imuted">shows ${L.network.rel.length?L.network.rel.join(', '):'all relationships'} at ${L.network.deg} ${L.network.deg===1?'degree':'degrees'}${L.network.src.length&&L.network.src.length<4?`, ${L.network.src.join(' and ')} sources only`:''}; the index sorts by ${esc((IX_COLS.find(c=>c.k===L.index.sort)||{l:'name'}).l)}${L.first.length?`; For your consideration puts ${L.first.slice(0,3).join(', ')} first`:''}.</p>
  ${L.questions.length?`<ul>${L.questions.map(q=>`<li>${esc(q)}</li>`).join('')}</ul>`:''}
  <p class="imuted">${st.view==='detail'?'filtering the open network: other entity types are faded, and the index is limited to this network.':'open a network to filter it through this lens.'}</p>
  <button class="lzlink" id="lzIdx">Explore this lens further in the index →</button></details>`;
@@ -1459,7 +1573,7 @@ function lensChip(){
 }
 function lensPanel(sec){ // the sidebar block
  const right=st.lens?`<button class="lzrm" id="lzX">remove lens</button>`:'';
- return sec('lens','lens',`<p style="font-size:13px;margin:0 0 8px">shape the tool around your work. a lens sets the index, the relationships shown and what investigate puts first.</p>
+ return sec('lens','lens',`<p style="font-size:13px;margin:0 0 8px">shape the tool around your work. a lens sets the index, the relationships shown and what For your consideration puts first.</p>
  <div class="lzpre">${Object.entries(LENSES).map(([k,l])=>`<button data-lens="${k}" aria-pressed="${st.lens&&st.lens.name===l.name}">${l.name}</button>`).join('')}</div>
  <div id="lensbar" hidden></div>
  <label for="lzq" class="lzl">or describe your research</label>
@@ -1539,7 +1653,7 @@ function panelsNet(d){
 function panelsEnt(n,withThread){$('panels').innerHTML=(withThread&&st.pins.length?threadHead():'')+card(n.e,n.d);bindTH();bindPanels()}
 function panelsRel(l){
  const r=l.r,a=E[r.a],b=E[r.b],da=cur.B.dist.get(r.a),db=cur.B.dist.get(r.b);
- $('panels').innerHTML=card(a,da)+`<div class="link" style="--c:var(--${r.t})">${chip(r.t,r.l,r.det)}<span class="lbl" style="margin-left:14px;font-size:12px">${esc(r.t)} · ${esc(r.src)} source</span></div>`+card(b,db)+`<p style="margin:8px 0 0;flex:none"><button class="tbtn" data-inv="${r.a},${r.b}">investigate this relationship</button></p>`;bindPanels();
+ $('panels').innerHTML=card(a,da)+`<div class="link" style="--c:var(--${r.t})">${chip(r.t,r.l,r.det)}<span class="lbl" style="margin-left:14px;font-size:12px">${esc(r.t)} · ${esc(r.src)} source</span></div>`+card(b,db)+`<p style="margin:8px 0 0;flex:none"><button class="tbtn" data-inv="${r.a},${r.b}">consider this relationship</button></p>`;bindPanels();
 }
 function clearSel(){st.sel=null;$('panels').innerHTML='';st._hl&&st._hl(null);if(st.pins.length&&st.view==='detail')panelsThread();refit()}
 /* ---------- threads ---------- */
@@ -1555,7 +1669,7 @@ function clearPins(){st.pins=[];if(scene&&scene.showThread)scene.showThread();$(
 function threadHead(){
  const t=scene.thread||scene.threadOf();
  return`<div class="thead"><div><b>thread</b> · ${t.pins.length} pinned · ${t.rels.length} ${t.rels.length===1?'relationship':'relationships'}${t.missing.length?` · ${t.missing.length} off this map`:''}</div>
- <div class="tacts"><button class="tbtn go" id="invBtn">investigate thread</button><button class="tbtn" id="clrBtn">clear</button></div></div>`;
+ <div class="tacts"><button class="tbtn go" id="invBtn">consider this thread</button><button class="tbtn" id="clrBtn">clear</button></div></div>`;
 }
 function bindTH(){const a=$('invBtn'),c=$('clrBtn');if(a)a.onclick=openInvestigate;if(c)c.onclick=clearPins}
 function panelsThread(){
